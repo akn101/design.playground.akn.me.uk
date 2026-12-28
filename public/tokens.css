@@ -180,9 +180,9 @@ html[data-register="business"] {
   --backdrop: rgba(0, 0, 0, 0.68);
 
   --ink: #F2EDE4;
-  --ink-2: #D4CEC2;
-  --muted: #A69F92;
-  --subtle: #787266;
+  --ink-2: #DDD7CC;
+  --muted: #B5AEA2;
+  --subtle: #8C867B;
 
   --border: rgba(242, 237, 228, 0.14);
   --border-strong: rgba(242, 237, 228, 0.28);
@@ -219,5 +219,5 @@ html[data-register="business"] {
   --keycap-shadow-active: 0 1px 2px rgba(0, 0, 0, 0.65), inset 0 2px 5px rgba(0, 0, 0, 0.55);
 
   --display-font: "Instrument Serif", Georgia, serif;
-  --sans-font: "Bricolage Grotesque", "IBM Plex Sans", -apple-system, sans-serif;
+  --sans-font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
