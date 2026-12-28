@@ -51,9 +51,12 @@
     ["copy", '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'],
     ["check", '<path d="M5 12.5l4.5 4.5L19 7.5"/>'],
     ["arrow-right", '<path d="M5 12h14M13 6l6 6-6 6"/>'],
+    ["arrow-left", '<path d="M19 12H5M11 6l-6 6 6 6"/>'],
     ["arrow-up-right", '<path d="M7 17L17 7M9 7h8v8"/>'],
     ["chevron-right", '<path d="M9 6l6 6-6 6"/>'],
+    ["chevron-left", '<path d="M15 6l-6 6 6 6"/>'],
     ["chevron-down", '<path d="M6 9l6 6 6-6"/>'],
+    ["chevrons-up-down", '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>'],
     ["close", '<path d="M6 6l12 12M18 6L6 18"/>'],
     ["menu", '<path d="M4 7h16M4 12h16M4 17h16"/>'],
     ["plus", '<path d="M12 5v14M5 12h14"/>'],
@@ -69,8 +72,17 @@
     ["alert", '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'],
   ];
 
+  var ICON_MAP = {};
+  AKN_UI_ICONS.forEach(function (pair) { ICON_MAP[pair[0]] = pair[1]; });
+  window.aknIcon = function (name, size, extraClass) {
+    var sz = size || 14;
+    var path = ICON_MAP[name] || "";
+    var cls = "ico" + (extraClass ? " " + extraClass : "");
+    return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" class="' + cls + '" aria-hidden="true">' + path + "</svg>";
+  };
+
   function proportionBarHtml() {
-    var reg = document.documentElement.getAttribute("data-register") || "personal-light";
+    var reg = document.documentElement.getAttribute("data-register") || "business";
     var g = reg === "personal-light" ? "#FAFAF7" : reg === "business" ? "#0A0A09" : "#0E0E0D";
     var s = reg === "personal-light" ? "#F3F1EB" : reg === "business" ? "#151411" : "#1D1C19";
     var a = reg === "personal-light" ? "#EA580C" : "#FF5B12";
@@ -142,25 +154,25 @@
           '<section class="doc-section">' +
           '<h2 class="doc-h2">Product surfaces</h2>' +
           '<div class="live-grid">' +
-          '<a class="live-card" href="https://akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Personal</span><span class="live-domain">akn.me.uk <span class="arr">↗</span></span><span class="live-desc">Essays, work ledger, photography, and personal notes set in a calm 900px reading frame.</span></a>' +
-          '<a class="live-card" href="https://akn.org.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Business</span><span class="live-domain">akn.org.uk <span class="arr">↗</span></span><span class="live-desc">Full-bleed colour worlds, display serif statements, and clear product storytelling.</span></a>' +
-          '<a class="live-card" href="https://id.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Identity</span><span class="live-domain">id.akn.me.uk <span class="arr">↗</span></span><span class="live-desc">Focused single-column authentication across AKN services.</span></a>' +
-          '<a class="live-card" href="https://startpage.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Workspace</span><span class="live-domain">startpage.akn.me.uk <span class="arr">↗</span></span><span class="live-desc">High-contrast command dashboard with keyboard controls and matte e-ink display mode.</span></a>' +
-          '<a class="live-card" href="https://iris.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Archive</span><span class="live-domain">iris.akn.me.uk <span class="arr">↗</span></span><span class="live-desc">Minimal photography gallery built around uncropped frames and quiet chrome.</span></a>' +
+          '<a class="live-card" href="https://akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Personal</span><span class="live-domain">akn.me.uk ' + window.aknIcon("arrow-up-right", 13, "arr") + '</span><span class="live-desc">Essays, work ledger, photography, and personal notes set in a calm 900px reading frame.</span></a>' +
+          '<a class="live-card" href="https://akn.org.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Business</span><span class="live-domain">akn.org.uk ' + window.aknIcon("arrow-up-right", 13, "arr") + '</span><span class="live-desc">Full-bleed colour worlds, display serif statements, and clear product storytelling.</span></a>' +
+          '<a class="live-card" href="https://id.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Identity</span><span class="live-domain">id.akn.me.uk ' + window.aknIcon("arrow-up-right", 13, "arr") + '</span><span class="live-desc">Focused single-column authentication across AKN services.</span></a>' +
+          '<a class="live-card" href="https://startpage.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Workspace</span><span class="live-domain">startpage.akn.me.uk ' + window.aknIcon("arrow-up-right", 13, "arr") + '</span><span class="live-desc">High-contrast command dashboard with keyboard controls and matte e-ink display mode.</span></a>' +
+          '<a class="live-card" href="https://iris.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Archive</span><span class="live-domain">iris.akn.me.uk ' + window.aknIcon("arrow-up-right", 13, "arr") + '</span><span class="live-desc">Minimal photography gallery built around uncropped frames and quiet chrome.</span></a>' +
           '<div class="live-card live-card--boundary"><span class="live-meta">Separate Entity</span><span class="live-domain">Auracare</span><span class="live-desc">Independent clinical organisation with its own brand system and repositories.</span></div>' +
           "</div>" +
           "</section>" +
           '<section class="doc-section">' +
           '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px">' +
           '<h2 class="doc-h2" style="margin:0">Core components</h2>' +
-          '<a class="link-editorial mono-dim" href="#/components">View all ' + (window.AKN_COMPONENTS ? window.AKN_COMPONENTS.length : 38) + " →</a>" +
+          '<a class="link-editorial mono-dim" href="#/components">View all ' + (window.AKN_COMPONENTS ? window.AKN_COMPONENTS.length : 38) + " " + window.aknIcon("arrow-right", 12) + "</a>" +
           "</div>" +
           '<div class="live-grid">' +
           featured.map(function (item) {
             return (
               '<a class="live-card" href="#/components/' + item[0] + '">' +
               '<span class="live-meta">Component</span>' +
-              '<span class="live-domain">' + item[1] + ' <span class="arr">→</span></span>' +
+              '<span class="live-domain">' + item[1] + " " + window.aknIcon("arrow-right", 13, "arr") + "</span>" +
               '<span class="live-desc">' + item[2] + "</span>" +
               "</a>"
             );

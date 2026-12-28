@@ -110,7 +110,7 @@
         "</div>";
     wrap.innerHTML =
       '<div class="' + cls + '" role="dialog" aria-modal="true" aria-label="' + escHtml(opts.title || "Dialog") + '">' +
-      '<div class="modal-head"><h2 class="modal-title">' + escHtml(opts.title || "") + '</h2><button type="button" class="icon-btn" data-m-close aria-label="Close">✕</button></div>' +
+      '<div class="modal-head"><h2 class="modal-title">' + escHtml(opts.title || "") + '</h2><button type="button" class="icon-btn" data-m-close aria-label="Close">' + window.aknIcon("close", 15) + "</button></div>" +
       '<div class="modal-body">' + (opts.body || "") + "</div>" + foot + "</div>";
     modalRoot.appendChild(wrap);
     wrap.addEventListener("click", function (e) { if (e.target === wrap) closeModal(); });
@@ -136,7 +136,7 @@
     wrap.className = "modal-overlay modal-overlay--drawer";
     wrap.innerHTML =
       '<div class="drawer-box" role="dialog" aria-modal="true" aria-label="' + escHtml(opts.title || "Drawer") + '">' +
-      '<div class="modal-head"><h2 class="modal-title">' + escHtml(opts.title || "") + '</h2><button type="button" class="icon-btn" data-m-close aria-label="Close">✕</button></div>' +
+      '<div class="modal-head"><h2 class="modal-title">' + escHtml(opts.title || "") + '</h2><button type="button" class="icon-btn" data-m-close aria-label="Close">' + window.aknIcon("close", 15) + "</button></div>" +
       '<div class="modal-body">' + (opts.body || "") + "</div>" +
       '<div class="modal-foot"><button type="button" class="btn btn--secondary btn--sm" data-m-close>Close</button></div></div>';
     modalRoot.appendChild(wrap);
@@ -157,11 +157,13 @@
   };
   function setRegister(reg) {
     html.setAttribute("data-register", reg);
-    if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[reg] || "#FAFAF7");
+    if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[reg] || "#0A0A09");
     regBtns.forEach(function (btn) {
       btn.classList.toggle("is-active", btn.getAttribute("data-set-register") === reg);
     });
     if (typeof window.__aknFerroRender === "function") window.__aknFerroRender();
+    var p = resolvePath();
+    if (p === "/principles" || p === "/colors") mountRoute();
   }
   regBtns.forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -477,8 +479,8 @@
     var prev = idx > 0 ? allRoutes[idx - 1] : null;
     var next = idx < allRoutes.length - 1 ? allRoutes[idx + 1] : null;
     pager.innerHTML =
-      (prev ? '<a class="pager-link" href="#' + prev.path + '"><span class="pager-dir">← Previous</span><span class="pager-title">' + escHtml(prev.title) + "</span></a>" : "<span></span>") +
-      (next ? '<a class="pager-link pager-link--next" href="#' + next.path + '"><span class="pager-dir">Next →</span><span class="pager-title">' + escHtml(next.title) + "</span></a>" : "");
+      (prev ? '<a class="pager-link" href="#' + prev.path + '"><span class="pager-dir">' + window.aknIcon("arrow-left", 12) + ' Previous</span><span class="pager-title">' + escHtml(prev.title) + "</span></a>" : "<span></span>") +
+      (next ? '<a class="pager-link pager-link--next" href="#' + next.path + '"><span class="pager-dir">Next ' + window.aknIcon("arrow-right", 12) + '</span><span class="pager-title">' + escHtml(next.title) + "</span></a>" : "");
 
     document.title = route.title === "Introduction" ? "AKN Design System" : route.title + " · AKN Design System";
     window.scrollTo({ top: 0, behavior: "auto" });

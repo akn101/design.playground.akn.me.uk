@@ -7,7 +7,8 @@
   var CHEV_RIGHT = '<svg class="demo-chev" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M4.25 2.5L7.75 6L4.25 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var CMD_ICON = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>';
   var COPY_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
-  var CHECK_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var CHECK_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="ico"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  var ic = function (n, s, c) { return window.aknIcon ? window.aknIcon(n, s, c) : ""; };
   var INFO_ICON = '<svg class="note-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>';
   var ALERT_ICON = '<svg class="note-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
 
@@ -199,7 +200,7 @@
             body:
               '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/introduction">AKN</a><span class="bc-sep">/</span><a href="#/components">Components</a><span class="bc-sep">/</span><span class="bc-current">Breadcrumbs</span></nav>' +
               '<hr class="sep"/>' +
-              '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/introduction">Home</a><span class="bc-sep">›</span><button type="button" class="btn btn--xs btn--ghost" id="bc-expand">…</button><span class="bc-sep">›</span><a href="#/components">Archive</a><span class="bc-sep">›</span><span class="bc-current">Letter 014</span></nav>',
+              '<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="#/introduction">Home</a><span class="bc-sep">' + ic("chevron-right", 12) + '</span><button type="button" class="btn btn--xs btn--ghost" id="bc-expand">…</button><span class="bc-sep">' + ic("chevron-right", 12) + '</span><a href="#/components">Archive</a><span class="bc-sep">' + ic("chevron-right", 12) + '</span><span class="bc-current">Letter 014</span></nav>',
             code: '<nav class="breadcrumbs">\n  <a href="/">AKN</a><span class="bc-sep">/</span>\n  <a href="/components">Components</a><span class="bc-sep">/</span>\n  <span class="bc-current">Breadcrumbs</span>\n</nav>',
           });
         ctx.mount.querySelector("#bc-expand").addEventListener("click", function () { ctx.showToast("Hidden segments: /2026/london"); });
@@ -238,8 +239,8 @@
               '<button type="button" class="btn btn--ghost">Ghost</button>' +
               '<button type="button" class="btn btn--danger">Danger</button>' +
               '<button type="button" class="btn btn--primary btn--pill">Pill action</button>' +
-              '<div class="btn-group"><button type="button" class="btn btn--secondary">Save draft</button><button type="button" class="btn btn--secondary" aria-label="More options">▾</button></div>',
-            code: '<button class="btn btn--accent">Accent</button>\n<div class="btn-group"><button class="btn btn--secondary">Save draft</button><button class="btn btn--secondary">▾</button></div>',
+              '<div class="btn-group"><button type="button" class="btn btn--secondary">Save draft</button><button type="button" class="btn btn--secondary" aria-label="More options">' + ic("chevron-down", 13) + "</button></div>",
+            code: '<button class="btn btn--accent">Accent</button>\n<div class="btn-group"><button class="btn btn--secondary">Save draft</button><button class="btn btn--secondary" aria-label="More options"><!-- chevron-down SVG --></button></div>',
           });
         var live = ctx.mount.querySelector("#btn-live");
         var vSel = ctx.mount.querySelector("#btn-var");
@@ -286,7 +287,7 @@
             title: "Month picker & live London clock",
             body:
               '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:32px">' +
-              '<div class="cal"><div class="cal-head"><button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month">‹</button><span class="cal-title" id="cal-title"></span><button type="button" class="icon-btn" id="cal-next" aria-label="Next month">›</button></div><div class="cal-grid" id="cal-grid"></div><div class="mono-dim tnum" id="cal-out" style="margin-top:10px;text-align:center"></div></div>' +
+              '<div class="cal"><div class="cal-head"><button type="button" class="icon-btn" id="cal-prev" aria-label="Previous month">' + ic("chevron-left", 14) + '</button><span class="cal-title" id="cal-title"></span><button type="button" class="icon-btn" id="cal-next" aria-label="Next month">' + ic("chevron-right", 14) + ' </button></div><div class="cal-grid" id="cal-grid"></div><div class="mono-dim tnum" id="cal-out" style="margin-top:10px;text-align:center"></div></div>' +
               '<div style="display:flex;flex-direction:column;align-items:center;gap:10px">' +
               '<div class="clock-dial clock-dial--lg" id="live-clock"><span class="clock-hand clock-hand--h" id="ch-h"></span><span class="clock-hand clock-hand--m" id="ch-m"></span><span class="clock-hand clock-hand--s" id="ch-s"></span><span class="clock-pin"></span></div>' +
               '<div class="mono tnum" id="clock-readout" style="font-size:0.86rem;font-weight:500"></div><span class="mono-dim">Europe/London</span></div></div>',
@@ -363,10 +364,10 @@
             title: "3-col Work Ledger (akn.me.uk)",
             body:
               '<div class="demo-ledger">' +
-              '<a class="demo-ledger-row" href="https://akn.org.uk" target="_blank" rel="noopener noreferrer"><span class="demo-ledger-id"><strong>Slate</strong><span class="mono-dim">Director · AKN Systems</span></span><span class="demo-ledger-scope">London, Manchester, US, HK, China &amp; Singapore</span><span class="demo-ledger-right"><span class="demo-ledger-arr">→</span><span class="mono-dim tnum">2026–</span></span></a>' +
-              '<a class="demo-ledger-row" href="#/components/card"><span class="demo-ledger-id"><strong>Iris</strong><span class="mono-dim">Archive</span></span><span class="demo-ledger-scope">Aspect-honest photography roll</span><span class="demo-ledger-right"><span class="demo-ledger-arr">→</span><span class="mono-dim tnum">2025–</span></span></a>' +
+              '<a class="demo-ledger-row" href="https://akn.org.uk" target="_blank" rel="noopener noreferrer"><span class="demo-ledger-id"><strong>Slate</strong><span class="mono-dim">Director · AKN Systems</span></span><span class="demo-ledger-scope">London, Manchester, US, HK, China &amp; Singapore</span><span class="demo-ledger-right"><span class="demo-ledger-arr">' + ic("arrow-right", 13) + '</span><span class="mono-dim tnum">2026–</span></span></a>' +
+              '<a class="demo-ledger-row" href="#/components/card"><span class="demo-ledger-id"><strong>Iris</strong><span class="mono-dim">Archive</span></span><span class="demo-ledger-scope">Aspect-honest photography roll</span><span class="demo-ledger-right"><span class="demo-ledger-arr">' + ic("arrow-right", 13) + '</span><span class="mono-dim tnum">2025–</span></span></a>' +
               "</div>",
-            code: '<a class="demo-ledger-row" href="/slate">\n  <span class="demo-ledger-id"><strong>Slate</strong><span class="mono-dim">Director</span></span>\n  <span class="demo-ledger-scope">London, Manchester, US, HK, China &amp; Singapore</span>\n  <span class="demo-ledger-right"><span class="demo-ledger-arr">→</span><span class="mono-dim tnum">2026–</span></span>\n</a>',
+            code: '<a class="demo-ledger-row" href="/slate">\n  <span class="demo-ledger-id"><strong>Slate</strong><span class="mono-dim">Director</span></span>\n  <span class="demo-ledger-scope">London, Manchester, US, HK, China &amp; Singapore</span>\n  <span class="demo-ledger-right"><span class="demo-ledger-arr"><!-- arrow-right SVG --></span><span class="mono-dim tnum">2026–</span></span>\n</a>',
           });
       },
     },
@@ -502,22 +503,22 @@
       category: "Overlays",
       usedOn: ["akn.me.uk"],
       summary: "Hover-bridged footer Contact menu (no gap flicker) and click-triggered action dropdown.",
-      preview: '<div class="menu-panel" style="min-width:130px;padding:3px;font-size:10px"><div class="menu-item" style="padding:3px 6px"><span>GitHub</span><span>↗</span></div><div class="menu-item" style="padding:3px 6px"><span>LinkedIn</span><span>↗</span></div></div>',
+      preview: '<div class="menu-panel" style="min-width:138px;padding:4px;font-size:10px"><div class="menu-item" style="padding:4px 7px"><span>GitHub</span>' + ic("arrow-up-right", 11, "menu-item-ico") + '</div><div class="menu-item" style="padding:4px 7px"><span>LinkedIn</span>' + ic("arrow-up-right", 11, "menu-item-ico") + "</div></div>",
       render: function (ctx) {
         ctx.mount.innerHTML =
           ctx.header("Components · Overlays", "Menu & Hover Contact", this.summary, this.usedOn) +
           ctx.demoCard({
-            title: "Hover-bridged Contact menu (akn.me.uk footer)",
-            desc: "Transparent padding-bottom: 10px bridge prevents flicker as the pointer moves upward into the list.",
+            title: "Hover-bridged Contact menu",
+            desc: "Transparent padding-bottom: 10px bridge keeps the menu open as the pointer moves upward.",
             body:
               '<div style="padding-top:128px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">' +
               '<div class="contact-menu-wrap"><a class="contact-trigger" href="https://akn.me.uk/contact" target="_blank" rel="noopener noreferrer">Contact</a>' +
               '<div class="contact-menu" role="menu"><div class="menu-panel">' +
-              '<a class="menu-item" href="https://github.com/akn101" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span class="mono-dim">↗</span></a>' +
-              '<a class="menu-item" href="https://www.linkedin.com/in/akn101/" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span><span class="mono-dim">↗</span></a>' +
-              '<a class="menu-item" href="https://www.instagram.com/ak._n7/" target="_blank" rel="noopener noreferrer"><span>Instagram</span><span class="mono-dim">↗</span></a>' +
+              '<a class="menu-item" href="https://github.com/akn101" target="_blank" rel="noopener noreferrer"><span>GitHub</span>' + ic("arrow-up-right", 12, "menu-item-ico") + "</a>" +
+              '<a class="menu-item" href="https://www.linkedin.com/in/akn101/" target="_blank" rel="noopener noreferrer"><span>LinkedIn</span>' + ic("arrow-up-right", 12, "menu-item-ico") + "</a>" +
+              '<a class="menu-item" href="https://www.instagram.com/ak._n7/" target="_blank" rel="noopener noreferrer"><span>Instagram</span>' + ic("arrow-up-right", 12, "menu-item-ico") + "</a>" +
               '<div class="menu-divider"></div>' +
-              '<a class="menu-item" href="https://akn.me.uk/contact" target="_blank" rel="noopener noreferrer"><span>Contact page</span><span class="mono-dim">→</span></a>' +
+              '<a class="menu-item" href="https://akn.me.uk/contact" target="_blank" rel="noopener noreferrer"><span>Contact page</span>' + ic("arrow-right", 12, "menu-item-ico menu-item-ico--right") + "</a>" +
               "</div></div></div>" +
               '<span class="mono-dim">Hover or focus &ldquo;Contact&rdquo;</span></div>',
             code: '<div class="contact-menu-wrap">\n  <a class="contact-trigger" href="/contact">Contact</a>\n  <div class="contact-menu"><div class="menu-panel">...</div></div>\n</div>',
@@ -526,7 +527,7 @@
             title: "Click dropdown menu",
             body:
               '<div style="padding-bottom:130px"><div class="dropdown-wrap">' +
-              '<button type="button" class="btn btn--secondary" id="dd-btn">Actions ▾</button>' +
+              '<button type="button" class="btn btn--secondary" id="dd-btn">Actions ' + ic("chevron-down", 13) + "</button>" +
               '<div class="menu-panel dropdown-panel" id="dd-panel" hidden>' +
               '<button type="button" class="menu-item" data-dd="Duplicate"><span>Duplicate</span><kbd class="kbd kbd--sm">D</kbd></button>' +
               '<button type="button" class="menu-item" data-dd="Copy link"><span>Copy link</span><kbd class="kbd kbd--sm">L</kbd></button>' +
@@ -568,7 +569,7 @@
         var ce = ctx.mount.querySelector("#copy-email");
         ce.addEventListener("click", function () {
           ctx.copyText("hello@akn.me.uk", "Copied email");
-          ce.textContent = "Copied ✓";
+          ce.innerHTML = CHECK_ICON + " Copied";
           setTimeout(function () { ce.textContent = "hello@akn.me.uk"; }, 1200);
         });
         var ci = ctx.mount.querySelector("#copy-icon-btn");
@@ -748,7 +749,7 @@
       category: "Navigation",
       usedOn: ["design.playground.akn.me.uk"],
       summary: "Interactive collapsible monospace file explorer for repository maps and documentation trees.",
-      preview: '<div class="ftree" style="width:165px;padding:5px;font-size:9px"><div class="ftree-row" style="padding:2px 4px">▾ public/</div><div class="ftree-children" style="margin-left:9px;padding-left:8px"><div class="ftree-row is-active" style="padding:2px 4px">tokens.css</div><div class="ftree-row" style="padding:2px 4px">styles.css</div></div></div>',
+      preview: '<div class="ftree" style="width:168px;padding:5px;font-size:9px"><div class="ftree-row" style="padding:2px 4px">' + ic("chevron-down", 10, "ftree-chev") + ic("folder", 11, "ftree-kind") + '<span>public/</span></div><div class="ftree-children" style="margin-left:9px;padding-left:8px"><div class="ftree-row is-active" style="padding:2px 4px">' + ic("file", 10, "ftree-kind") + '<span>tokens.css</span></div><div class="ftree-row" style="padding:2px 4px">' + ic("file", 10, "ftree-kind") + "<span>styles.css</span></div></div></div>",
       render: function (ctx) {
         ctx.mount.innerHTML =
           ctx.header("Components · Navigation", "File Tree", this.summary, this.usedOn) +
@@ -756,27 +757,27 @@
             title: "Collapsible repo tree",
             body:
               '<div class="ftree" id="ftree-demo">' +
-              '<button type="button" class="ftree-row" data-folder="public"><span>▾</span><span>public/</span></button>' +
+              '<button type="button" class="ftree-row" data-folder="public">' + ic("chevron-down", 12, "ftree-chev") + ic("folder", 13, "ftree-kind") + "<span>public/</span></button>" +
               '<div class="ftree-children" data-children="public">' +
-              '<button type="button" class="ftree-row" data-file="public/index.html">index.html</button>' +
-              '<button type="button" class="ftree-row is-active" data-file="public/tokens.css">tokens.css</button>' +
-              '<button type="button" class="ftree-row" data-file="public/styles.css">styles.css</button>' +
-              '<button type="button" class="ftree-row" data-file="public/foundations-catalog.js">foundations-catalog.js</button>' +
-              '<button type="button" class="ftree-row" data-file="public/components-catalog.js">components-catalog.js</button>' +
-              '<button type="button" class="ftree-row" data-file="public/app.js">app.js</button>' +
+              '<button type="button" class="ftree-row" data-file="public/index.html">' + ic("file", 12, "ftree-kind") + "<span>index.html</span></button>" +
+              '<button type="button" class="ftree-row is-active" data-file="public/tokens.css">' + ic("file", 12, "ftree-kind") + "<span>tokens.css</span></button>" +
+              '<button type="button" class="ftree-row" data-file="public/styles.css">' + ic("file", 12, "ftree-kind") + "<span>styles.css</span></button>" +
+              '<button type="button" class="ftree-row" data-file="public/foundations-catalog.js">' + ic("file", 12, "ftree-kind") + "<span>foundations-catalog.js</span></button>" +
+              '<button type="button" class="ftree-row" data-file="public/components-catalog.js">' + ic("file", 12, "ftree-kind") + "<span>components-catalog.js</span></button>" +
+              '<button type="button" class="ftree-row" data-file="public/app.js">' + ic("file", 12, "ftree-kind") + "<span>app.js</span></button>" +
               "</div>" +
-              '<button type="button" class="ftree-row" data-file="vercel.json">vercel.json</button>' +
-              '<button type="button" class="ftree-row" data-file="README.md">README.md</button>' +
+              '<button type="button" class="ftree-row" data-file="vercel.json">' + ic("file", 12, "ftree-kind") + "<span>vercel.json</span></button>" +
+              '<button type="button" class="ftree-row" data-file="README.md">' + ic("file", 12, "ftree-kind") + "<span>README.md</span></button>" +
               "</div>" +
               '<span class="mono-dim" id="ftree-sel">Selected: public/tokens.css</span>',
-            code: '<div class="ftree">\n  <button class="ftree-row">▾ public/</button>\n  <div class="ftree-children">\n    <button class="ftree-row is-active">tokens.css</button>\n  </div>\n</div>',
+            code: '<div class="ftree">\n  <button class="ftree-row"><!-- chevron-down + folder SVGs --> public/</button>\n  <div class="ftree-children">\n    <button class="ftree-row is-active">tokens.css</button>\n  </div>\n</div>',
           });
         ctx.mount.querySelectorAll("[data-folder]").forEach(function (fb) {
           fb.addEventListener("click", function () {
             var ch = ctx.mount.querySelector('[data-children="' + fb.getAttribute("data-folder") + '"]');
             var open = ch.hidden;
             ch.hidden = !open;
-            fb.firstElementChild.textContent = open ? "▾" : "▸";
+            fb.classList.toggle("is-collapsed", !open);
           });
         });
         ctx.mount.querySelectorAll("[data-file]").forEach(function (f) {
@@ -919,7 +920,7 @@
       category: "Navigation",
       usedOn: ["akn.me.uk", "akn.org.uk"],
       summary: "Hairline-underlined editorial links, external links, back links, and static-flex chevron NavLinks.",
-      preview: '<div style="display:flex;gap:14px;font-size:12px"><span class="link-editorial">Editorial</span><span class="demo-navlink">Work ›</span></div>',
+      preview: '<div style="display:flex;gap:14px;font-size:12px;align-items:center"><span class="link-editorial">Editorial</span><span class="demo-navlink"><span class="demo-nav-inner"><span>Work</span>' + ic("chevron-right", 11) + "</span></span></div>",
       render: function (ctx) {
         ctx.mount.innerHTML =
           ctx.header("Components · Navigation", "Link & NavLink", this.summary, this.usedOn) +
@@ -928,8 +929,8 @@
             desc: "Editorial underline links, external indicators, and smooth chevron-reveal navigation links.",
             body:
               '<a class="link-editorial" href="#/components/link">Editorial underline</a>' +
-              '<a class="link-editorial" href="https://akn.me.uk" target="_blank" rel="noopener noreferrer">akn.me.uk ↗</a>' +
-              '<a class="demo-navlink" href="#/introduction" style="font-size:0.86rem;color:var(--muted)">← Ahnaf Kabir</a>' +
+              '<a class="link-editorial" href="https://akn.me.uk" target="_blank" rel="noopener noreferrer">akn.me.uk ' + ic("arrow-up-right", 12) + "</a>" +
+              '<a class="demo-navlink" href="#/introduction" style="font-size:0.86rem;color:var(--muted);display:inline-flex;align-items:center;gap:5px">' + ic("arrow-left", 13) + " Ahnaf Kabir</a>" +
               '<a class="demo-navlink" href="#/components/link"><span class="demo-nav-inner"><span>Work</span>' + CHEV_RIGHT + "</span></a>" +
               '<a class="demo-navlink" href="#/components/link"><span class="demo-nav-inner"><span>Letters</span>' + CHEV_RIGHT + "</span></a>" +
               '<a class="demo-navlink" href="#/components/link"><span class="demo-nav-inner"><span>Photographs</span>' + CHEV_RIGHT + "</span></a>",
@@ -977,12 +978,12 @@
           ctx.demoCard({
             title: "Interactive pagination",
             body: '<div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><div class="pagination" id="pg-bar"></div><span class="mono-dim tnum" id="pg-info"></span></div>',
-            code: '<div class="pagination"><button class="page-btn">‹</button><button class="page-btn is-active">2</button><button class="page-btn">›</button></div>',
+            code: '<div class="pagination"><button class="page-btn" aria-label="Previous"><!-- chevron-left --></button><button class="page-btn is-active">2</button><button class="page-btn" aria-label="Next"><!-- chevron-right --></button></div>',
           });
         function draw() {
-          var h = '<button type="button" class="page-btn" data-p="' + (page - 1) + '"' + (page === 1 ? " disabled" : "") + ">‹</button>";
+          var h = '<button type="button" class="page-btn" data-p="' + (page - 1) + '"' + (page === 1 ? " disabled" : "") + ' aria-label="Previous page">' + ic("chevron-left", 14) + "</button>";
           for (var i = 1; i <= total; i++) h += '<button type="button" class="page-btn' + (i === page ? " is-active" : "") + '" data-p="' + i + '">' + i + "</button>";
-          h += '<button type="button" class="page-btn" data-p="' + (page + 1) + '"' + (page === total ? " disabled" : "") + ">›</button>";
+          h += '<button type="button" class="page-btn" data-p="' + (page + 1) + '"' + (page === total ? " disabled" : "") + ' aria-label="Next page">' + ic("chevron-right", 14) + "</button>";
           var bar = ctx.mount.querySelector("#pg-bar");
           bar.innerHTML = h;
           ctx.mount.querySelector("#pg-info").textContent = "Page " + page + " of " + total;
@@ -1217,7 +1218,7 @@
             title: "Sortable metrics table",
             desc: "Click column headers to sort ascending or descending.",
             stageClass: "demo-stage--flush",
-            body: '<div class="table-wrap" style="border:0;border-radius:0"><table class="spec-table" id="tbl-demo"><thead><tr><th><button type="button" class="sort-btn" data-sk="site">Surface ↕</button></th><th>Register</th><th>Status</th><th><button type="button" class="sort-btn" data-sk="cls">CLS ↕</button></th><th><button type="button" class="sort-btn" data-sk="latency">TTFB (ms) ↕</button></th></tr></thead><tbody></tbody></table></div>',
+            body: '<div class="table-wrap" style="border:0;border-radius:0"><table class="spec-table" id="tbl-demo"><thead><tr><th><button type="button" class="sort-btn" data-sk="site">Surface ' + ic("chevrons-up-down", 12, "sort-ico") + '</button></th><th>Register</th><th>Status</th><th><button type="button" class="sort-btn" data-sk="cls">CLS ' + ic("chevrons-up-down", 12, "sort-ico") + '</button></th><th><button type="button" class="sort-btn" data-sk="latency">TTFB (ms) ' + ic("chevrons-up-down", 12, "sort-ico") + "</button></th></tr></thead><tbody></tbody></table></div>",
             code: '<div class="table-wrap"><table class="spec-table">...</table></div>',
           });
         function draw() {

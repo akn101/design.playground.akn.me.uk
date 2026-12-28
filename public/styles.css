@@ -991,12 +991,62 @@ a.live-card:hover .live-domain { color: var(--accent); }
   text-transform: uppercase;
   color: var(--muted);
 }
+/* ── Crisp SVG icon alignment & motion ── */
+.ico {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.pager-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--mono-font);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pager-link--next .pager-dir { justify-content: flex-end; }
+.menu-item-ico {
+  color: var(--subtle);
+  transition: color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+.menu-item:hover .menu-item-ico {
+  color: var(--accent);
+  transform: translate(1px, -1px);
+}
+.menu-item:hover .menu-item-ico--right {
+  transform: translateX(2px);
+}
+.ftree-chev {
+  color: var(--subtle);
+  transition: transform var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.ftree-row.is-collapsed .ftree-chev {
+  transform: rotate(-90deg);
+}
+.ftree-kind { color: var(--subtle); }
+.ftree-row.is-active .ftree-kind { color: var(--accent); }
+.sort-ico { color: var(--subtle); }
+.sort-btn:hover .sort-ico { color: var(--accent); }
+.page-btn { display: inline-flex; align-items: center; justify-content: center; }
+
 .live-domain {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 0.94rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-.live-domain .arr { color: var(--accent); font-weight: 400; }
+.live-domain .arr {
+  color: var(--accent);
+  transition: transform var(--dur-fast) var(--ease);
+}
+a.live-card:hover .live-domain .arr {
+  transform: translate(1px, -1px);
+}
 .live-desc {
   font-size: 0.79rem;
   line-height: 1.5;
@@ -2411,6 +2461,9 @@ a.live-card:hover .live-domain { color: var(--accent); }
 
 /* 25. Link & NavLink */
 .link-editorial {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: var(--border-strong);
