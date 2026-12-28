@@ -8,6 +8,8 @@
 
   var LEGACY_MAP = {
     overview: "/introduction",
+    principles: "/principles",
+    voice: "/voice",
     surfaces: "/surfaces",
     palette: "/colors",
     typography: "/typography",
@@ -15,7 +17,8 @@
     motion: "/motion",
     components: "/components",
     ferrofluid: "/ferrofluid",
-    rules: "/rules",
+    rules: "/principles",
+    "/rules": "/principles",
   };
 
   /* Build flat ordered route list for pager & ⌘K */
@@ -445,6 +448,7 @@
       openDrawer: openDrawer,
       openCmdk: openCmdk,
       navigate: navigate,
+      setRegister: setRegister,
       setRawCode: function (id, code) { if (id) rawCodes[id] = code; },
       onCleanup: function (fn) { currentCleanups.push(fn); },
     };

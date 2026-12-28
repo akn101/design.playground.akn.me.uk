@@ -1,5 +1,6 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   AKN Design System — Foundations Catalog (9 interactive pages)
+   AKN Design System — Foundations Catalog (10 timeless pages)
+   Inspired by Monzo's Tone of Voice & Starling's Brand Guidelines
    ══════════════════════════════════════════════════════════════════════════ */
 (function () {
   var SIG_STROKES = [
@@ -68,6 +69,28 @@
     ["alert", '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'],
   ];
 
+  function proportionBarHtml() {
+    var reg = document.documentElement.getAttribute("data-register") || "personal-light";
+    var g = reg === "personal-light" ? "#FAFAF7" : reg === "business" ? "#0A0A09" : "#0E0E0D";
+    var s = reg === "personal-light" ? "#F3F1EB" : reg === "business" ? "#151411" : "#1D1C19";
+    var a = reg === "personal-light" ? "#EA580C" : "#FF5B12";
+    var gf = reg === "personal-light" ? "#161513" : "#ECEAE3";
+    var af = reg === "personal-light" ? "#FFFFFF" : "#1A0A02";
+    return (
+      '<div class="prop-wrap">' +
+      '<div class="prop-bar" role="img" aria-label="Colour proportion: 85% ground, 12% surface and hairlines, 3% signal orange">' +
+      '<div class="prop-seg" style="width:82%;background:' + g + ";color:" + gf + '">85% Ground</div>' +
+      '<div class="prop-seg" style="width:12%;background:' + s + ";color:" + gf + ';border-left:1px solid var(--border)">12%</div>' +
+      '<div class="prop-seg" style="width:6%;background:' + a + ";color:" + af + ';justify-content:center;padding:0">3%</div>' +
+      "</div>" +
+      '<div class="prop-legend">' +
+      '<div class="prop-item"><div class="prop-item-head"><span class="prop-swatch" style="background:' + g + '"></span>Ground &amp; Canvas</div><span class="prop-item-pct">~85%</span><span class="prop-item-desc">Warm paper in light mode; deep obsidian in dark and business modes. Gives copy room to breathe.</span></div>' +
+      '<div class="prop-item"><div class="prop-item-head"><span class="prop-swatch" style="background:' + s + '"></span>Surface &amp; Structure</div><span class="prop-item-pct">~12%</span><span class="prop-item-desc">1px hairlines, recessed tracks, cards, and subtle elevation shifts without heavy drop shadows.</span></div>' +
+      '<div class="prop-item"><div class="prop-item-head"><span class="prop-swatch" style="background:' + a + '"></span>Signal Orange</div><span class="prop-item-pct">~3%</span><span class="prop-item-desc">Always present, never forced. Reserved for the single focal action, active state, or statement band.</span></div>' +
+      "</div></div>"
+    );
+  }
+
   window.AKN_UI_ICONS = AKN_UI_ICONS;
 
   window.AKN_FOUNDATIONS = [
@@ -75,12 +98,12 @@
     {
       id: "introduction",
       title: "Introduction",
-      summary: "One shared DNA uniting AKN Personal and AKN Business — warm paper and obsidian neutrals, signal orange accent, hairline structure, and a single optical motion curve.",
+      summary: "One shared design language for AKN Personal and AKN Business — grounded in clarity, warm neutral surfaces, restrained signal orange, and plain British English.",
       render: function (ctx) {
         var featured = [
           ["button", "Button", "Primary, secondary, ghost, danger, loading & sizes"],
           ["dialog", "Dialog & Modal", "Accessible modal & destructive confirmation dialogs"],
-          ["command-menu", "Command Menu", "Live ⌘K keyboard palette across all 48 pages"],
+          ["command-menu", "Command Menu", "Live ⌘K keyboard palette across all 49 pages"],
           ["table", "Table", "Sortable hairline data table with tabular-nums"],
           ["input", "Input & OTP", "Prefix/suffix, search, password & 6-digit OTP"],
           ["toast", "Toast", "Stacked notifications with action & undo"],
@@ -88,31 +111,49 @@
 
         ctx.mount.innerHTML =
           '<div class="doc-header">' +
-          '<p class="doc-kicker"><span class="accent">Foundations</span> · Canonical reference · 2026-12-28</p>' +
+          '<p class="doc-kicker"><span class="accent">Foundations</span> · Brand &amp; Design System</p>' +
           '<h1 class="doc-title">AKN Design <em>System</em></h1>' +
-          '<p class="doc-lead">Built as a zero-dependency interactive catalog for <strong>akn.me.uk</strong>, <strong>akn.org.uk</strong>, <strong>id.akn.me.uk</strong>, <strong>startpage.akn.me.uk</strong>, and <strong>iris.akn.me.uk</strong>. Switch registers in the top bar at any time to preview every token and component across Personal Light, Personal Dark, and Business.</p>' +
+          '<p class="doc-lead">Principles, voice, tokens, and interactive components shared across AKN’s personal and business products. Click any colour world below to preview the system across registers.</p>' +
           "</div>" +
-          '<div class="metrics-strip">' +
-          '<div class="metric-card"><div class="metric-val">3</div><div class="metric-lbl">Registers</div></div>' +
-          '<div class="metric-card"><div class="metric-val">9</div><div class="metric-lbl">Foundations</div></div>' +
-          '<div class="metric-card"><div class="metric-val">' + (window.AKN_COMPONENTS ? window.AKN_COMPONENTS.length : 38) + '</div><div class="metric-lbl">Components</div></div>' +
-          '<div class="metric-card"><div class="metric-val">0</div><div class="metric-lbl">Dependencies</div></div>' +
+          '<div class="cw-strip" role="group" aria-label="AKN colour worlds">' +
+          '<button type="button" class="cw-plate cw-plate--paper" data-cw="personal-light">' +
+          '<span class="cw-plate-top"><span>01</span><span>Personal</span></span>' +
+          '<div><div class="cw-plate-name">Paper</div><div class="cw-plate-sub">#FAFAF7 · #EA580C</div></div>' +
+          "</button>" +
+          '<button type="button" class="cw-plate cw-plate--obsidian" data-cw="business">' +
+          '<span class="cw-plate-top"><span>02</span><span>Business</span></span>' +
+          '<div><div class="cw-plate-name">Obsidian</div><div class="cw-plate-sub">#0A0A09 · #F2EDE4</div></div>' +
+          "</button>" +
+          '<button type="button" class="cw-plate cw-plate--bone" data-cw="personal-light">' +
+          '<span class="cw-plate-top"><span>03</span><span>Editorial</span></span>' +
+          '<div><div class="cw-plate-name">Bone</div><div class="cw-plate-sub">#F2EDE4 · #100F0D</div></div>' +
+          "</button>" +
+          '<button type="button" class="cw-plate cw-plate--signal" data-cw="business">' +
+          '<span class="cw-plate-top"><span>04</span><span>Accent</span></span>' +
+          '<div><div class="cw-plate-name">Signal</div><div class="cw-plate-sub">#FF5B12 · #1A0A02</div></div>' +
+          "</button>" +
+          "</div>" +
+          '<div class="intro-meta-bar">' +
+          "<span><strong>3</strong> Registers</span>" +
+          "<span><strong>10</strong> Foundations</span>" +
+          "<span><strong>" + (window.AKN_COMPONENTS ? window.AKN_COMPONENTS.length : 38) + "</strong> Components</span>" +
+          "<span><strong>0</strong> Runtime dependencies</span>" +
           "</div>" +
           '<section class="doc-section">' +
-          '<h2 class="doc-h2">Live surfaces</h2>' +
+          '<h2 class="doc-h2">Product surfaces</h2>' +
           '<div class="live-grid">' +
-          '<a class="live-card" href="https://akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Personal · 900px</span><span class="live-domain">akn.me.uk <span class="arr">↗</span></span><span class="live-desc">Asymmetric masthead, Ferrofluid beside bio, 3-col Work ledger, Contact hover menu, centred signature, secret clock tray.</span></a>' +
-          '<a class="live-card" href="https://akn.org.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Business · Full-bleed</span><span class="live-domain">akn.org.uk <span class="arr">↗</span></span><span class="live-desc">Colour-world takeovers, bare top-right AKN mark, zero eyebrow, horizontal footer rows, thin line-art monument.</span></a>' +
-          '<a class="live-card" href="https://id.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Identity · 900px</span><span class="live-domain">id.akn.me.uk <span class="arr">↗</span></span><span class="live-desc">Monochrome obsidian auth card with direct &ldquo;Sign in to &lt;App&gt;&rdquo; heading and zero boxed context pills.</span></a>' +
-          '<a class="live-card" href="https://startpage.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Deck &amp; E-Ink</span><span class="live-domain">startpage.akn.me.uk <span class="arr">↗</span></span><span class="live-desc">High-contrast command deck, TV mode, and pure matte white e-ink /display overlay.</span></a>' +
-          '<a class="live-card" href="https://iris.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Gallery</span><span class="live-domain">iris.akn.me.uk <span class="arr">↗</span></span><span class="live-desc">Zero-chrome photography archive with aspect-honest frames and lightbox navigation.</span></a>' +
-          '<div class="live-card live-card--boundary"><span class="live-meta">Entity Boundary</span><span class="live-domain">Auracare</span><span class="live-desc">Separate clinical/pharmacy company (<code>auracarehq/*</code>). Own brand system — zero shared tokens, logos, or copy.</span></div>' +
+          '<a class="live-card" href="https://akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Personal</span><span class="live-domain">akn.me.uk <span class="arr">↗</span></span><span class="live-desc">Essays, work ledger, photography, and personal notes set in a calm 900px reading frame.</span></a>' +
+          '<a class="live-card" href="https://akn.org.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Business</span><span class="live-domain">akn.org.uk <span class="arr">↗</span></span><span class="live-desc">Full-bleed colour worlds, display serif statements, and clear product storytelling.</span></a>' +
+          '<a class="live-card" href="https://id.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Identity</span><span class="live-domain">id.akn.me.uk <span class="arr">↗</span></span><span class="live-desc">Focused single-column authentication across AKN services.</span></a>' +
+          '<a class="live-card" href="https://startpage.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Workspace</span><span class="live-domain">startpage.akn.me.uk <span class="arr">↗</span></span><span class="live-desc">High-contrast command dashboard with keyboard controls and matte e-ink display mode.</span></a>' +
+          '<a class="live-card" href="https://iris.akn.me.uk" target="_blank" rel="noopener noreferrer"><span class="live-meta">Archive</span><span class="live-domain">iris.akn.me.uk <span class="arr">↗</span></span><span class="live-desc">Minimal photography gallery built around uncropped frames and quiet chrome.</span></a>' +
+          '<div class="live-card live-card--boundary"><span class="live-meta">Separate Entity</span><span class="live-domain">Auracare</span><span class="live-desc">Independent clinical organisation with its own brand system and repositories.</span></div>' +
           "</div>" +
           "</section>" +
           '<section class="doc-section">' +
           '<div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px">' +
-          '<h2 class="doc-h2" style="margin:0">Explore components</h2>' +
-          '<a class="link-editorial mono-dim" href="#/components">View all components →</a>' +
+          '<h2 class="doc-h2" style="margin:0">Core components</h2>' +
+          '<a class="link-editorial mono-dim" href="#/components">View all ' + (window.AKN_COMPONENTS ? window.AKN_COMPONENTS.length : 38) + " →</a>" +
           "</div>" +
           '<div class="live-grid">' +
           featured.map(function (item) {
@@ -126,10 +167,167 @@
           }).join("") +
           "</div>" +
           "</section>";
+
+        ctx.mount.querySelectorAll("[data-cw]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var reg = btn.getAttribute("data-cw");
+            if (ctx.setRegister) ctx.setRegister(reg);
+            ctx.showToast("Previewing " + (reg === "business" ? "Business" : "Personal Light") + " register");
+          });
+        });
       },
     },
 
-    /* 2. Colors */
+    /* 2. Design Principles */
+    {
+      id: "principles",
+      title: "Design Principles",
+      summary: "Four durable principles that guide every visual, structural, and editorial decision across AKN.",
+      render: function (ctx) {
+        ctx.mount.innerHTML =
+          ctx.header("Foundations", "Design Principles", this.summary) +
+          '<div class="principle-grid">' +
+          '<div class="principle-cell"><span class="principle-num">01</span><h2 class="principle-title">Calm by default, loud by choice</h2><p class="principle-body">Most surfaces stay quiet — warm paper, deep obsidian, and single-pixel hairlines. That restraint gives real weight to the moments where colour, scale, or motion step forward.</p></div>' +
+          '<div class="principle-cell"><span class="principle-num">02</span><h2 class="principle-title">Content before chrome</h2><p class="principle-body">Every border, badge, icon, and shadow has to earn its space. When typography and proportion can carry the hierarchy alone, leave extra containers out.</p></div>' +
+          '<div class="principle-cell"><span class="principle-num">03</span><h2 class="principle-title">Built to feel physical</h2><p class="principle-body">Interfaces should respond with quiet precision: crisp press feedback, optical easing without bounce, and layouts that stay steady while media and data arrive.</p></div>' +
+          '<div class="principle-cell"><span class="principle-num">04</span><h2 class="principle-title">Plain British English</h2><p class="principle-body">Serious work does not require stiff phrasing or buzzwords. Write directly, favour everyday words, and tell people what they need to know first.</p></div>' +
+          "</div>" +
+          '<section class="doc-section">' +
+          '<h2 class="doc-h2">Colour balance</h2>' +
+          '<p class="doc-p">Inspired by enduring editorial and product systems, colour follows a clear visual budget: neutral grounds carry the canvas, hairlines organise structure, and signal orange earns attention through scarcity.</p>' +
+          proportionBarHtml() +
+          "</section>" +
+          '<section class="doc-section">' +
+          '<h2 class="doc-h2">In practice</h2>' +
+          '<div class="rules-grid">' +
+          '<div class="rules-col"><h3 class="rules-head">Do</h3><ul class="rules-list">' +
+          "<li>Reserve signal orange for one primary focal action, active state, or statement band per view.</li>" +
+          "<li>Check foreground contrast directly on dark, bone, and signal orange surfaces before shipping.</li>" +
+          "<li>Reserve image and content slot proportions up front so pages never jump during load.</li>" +
+          "<li>Keep navigation, authentication, and error states direct and immediately actionable.</li>" +
+          "<li>Provide visible hover, focus, disabled, empty, and error states on every interactive control.</li>" +
+          "<li>Use tabular numerals for clocks, metrics, dates, tables, and financial figures.</li>" +
+          "</ul></div>" +
+          '<div class="rules-col"><h3 class="rules-head rules-head--avoid">Don&rsquo;t</h3><ul class="rules-list">' +
+          "<li>Don&rsquo;t use buzzwords, inflated claims, or filler subtitles where a plain statement works better.</li>" +
+          "<li>Don&rsquo;t borrow another brand&rsquo;s signature layout or motif wholesale — build from AKN&rsquo;s own structure.</li>" +
+          "<li>Don&rsquo;t stack unnecessary pills, eyebrows, and bordered cards inside already framed containers.</li>" +
+          "<li>Don&rsquo;t rely on automatic invert blend modes over saturated brand colours.</li>" +
+          "<li>Don&rsquo;t mix brand assets, identifiers, or copy between separate organisations.</li>" +
+          "<li>Don&rsquo;t use decorative motion where it slows down repeat tasks or ignores reduced-motion preferences.</li>" +
+          "</ul></div></div></section>";
+      },
+    },
+
+    /* 3. Voice & Tone */
+    {
+      id: "voice",
+      title: "Voice & Tone",
+      summary: "How AKN writes across interfaces, websites, emails, and documentation. Clear, human, and free from corporate jargon.",
+      render: function (ctx) {
+        var toneContexts = {
+          brand: {
+            label: "Brand & Editorial",
+            note: "Confident, unhurried, and grounded. Let concrete facts carry the voice rather than adjectives.",
+            sample: "We build unusually sharp systems for commercial teams across the UK, US, and Asia.",
+          },
+          product: {
+            label: "Product & Auth",
+            note: "Direct and minimal. Tell the reader where they are going and what happens next.",
+            sample: "Sign in to Startpage using your AKN account.",
+          },
+          error: {
+            label: "Error & Recovery",
+            note: "Calm, honest, and helpful. Drop humour completely, explain what happened, and offer the next step.",
+            sample: "We couldn’t save your changes because the connection dropped. Check your network and try again.",
+          },
+        };
+
+        var beforeAfter = [
+          ["Headline", "An agentic AI operating system built to unleash enterprise transformation.", "We build unusually sharp systems."],
+          ["Sign-in", "Proceed to authentication portal to access your designated workspace.", "Sign in to Startpage."],
+          ["Error state", "Error 503: Upstream service unavailable. Please re-attempt operation later.", "We couldn’t load this right now. Try again in a moment."],
+          ["Empty state", "No entities are currently provisioned within this query scope.", "No entries match your filter. Clear filters to view everything."],
+          ["Action notice", "Failure to confirm your email address may result in suspension of facilities.", "Confirm your email by Tuesday so you keep access to your account."],
+        ];
+
+        var swaps = [
+          ["Utilise / Leverage", "Use"],
+          ["Facilitate", "Help"],
+          ["Commence", "Start"],
+          ["Terminate", "End / Delete"],
+          ["At your earliest convenience", "Soon / When you can"],
+          ["In the event that", "If"],
+          ["Proceed to portal", "Sign in"],
+          ["AI-powered platform", "System"],
+        ];
+
+        ctx.mount.innerHTML =
+          ctx.header("Foundations", "Voice & Tone", this.summary) +
+          '<div class="pillar-grid">' +
+          '<div class="pillar-card"><span class="badge badge--sm badge--ok" style="align-self:flex-start">Always</span><h2 class="pillar-title">Direct &amp; plain</h2><p class="pillar-body">Put the important point first. Use short sentences and everyday British English across every interface, email, and policy.</p></div>' +
+          '<div class="pillar-card"><span class="badge badge--sm badge--accent" style="align-self:flex-start">Brand &amp; Business</span><h2 class="pillar-title">Confident, not stiff</h2><p class="pillar-body">Serious engineering never needs corporate jargon or passive voice. Say what the product does clearly and let the work speak.</p></div>' +
+          '<div class="pillar-card"><span class="badge badge--sm" style="align-self:flex-start">Editorial</span><h2 class="pillar-title">Quiet warmth</h2><p class="pillar-body">Write like a thoughtful person talking to another. Never force humour, and dial warmth straight back to calm clarity during errors or security flows.</p></div>' +
+          "</div>" +
+          '<section class="doc-section">' +
+          '<h2 class="doc-h2">Tone by context</h2>' +
+          '<div class="demo-card">' +
+          '<div class="demo-head"><div class="demo-head-info"><div class="demo-head-title">Same voice, calibrated to the moment</div></div>' +
+          '<div class="demo-controls"><div class="tabs-pill" role="tablist" id="tone-tabs">' +
+          '<button type="button" class="tab-pill-btn is-active" role="tab" aria-selected="true" data-tone="brand">Brand</button>' +
+          '<button type="button" class="tab-pill-btn" role="tab" aria-selected="false" data-tone="product">Product</button>' +
+          '<button type="button" class="tab-pill-btn" role="tab" aria-selected="false" data-tone="error">Error</button>' +
+          "</div></div></div>" +
+          '<div class="demo-stage demo-stage--col" role="tabpanel" id="tone-panel">' +
+          '<span class="mono-tag" id="tone-label">Brand &amp; Editorial</span>' +
+          '<p style="margin:0;font-family:var(--display-font);font-size:clamp(1.35rem,2.4vw,1.8rem);line-height:1.22" id="tone-sample">' + toneContexts.brand.sample + "</p>" +
+          '<p class="muted" style="margin:0;font-size:0.82rem" id="tone-note">' + toneContexts.brand.note + "</p>" +
+          "</div></div></section>" +
+          '<section class="doc-section">' +
+          '<h2 class="doc-h2">Before &amp; after</h2>' +
+          '<div class="ba-list">' +
+          beforeAfter.map(function (row) {
+            return (
+              '<div class="ba-row">' +
+              '<div class="ba-col ba-col--before"><span class="ba-label">Instead of</span><p class="ba-text">' + row[1] + '</p><span class="ba-context">' + row[0] + "</span></div>" +
+              '<div class="ba-col ba-col--after"><span class="ba-label">Write</span><p class="ba-text">' + row[2] + "</p></div>" +
+              "</div>"
+            );
+          }).join("") +
+          "</div></section>" +
+          '<section class="doc-section">' +
+          '<h2 class="doc-h2">Everyday word swaps</h2>' +
+          '<div class="table-wrap"><table class="spec-table"><thead><tr><th>Avoid</th><th>Prefer</th></tr></thead><tbody>' +
+          swaps.map(function (s) { return "<tr><td>" + s[0] + "</td><td><strong>" + s[1] + "</strong></td></tr>"; }).join("") +
+          "</tbody></table></div></section>" +
+          '<section class="doc-section">' +
+          '<h2 class="doc-h2">Mechanics</h2>' +
+          '<div class="card"><dl class="dl" style="border-top:0">' +
+          '<div class="dl-row" style="padding-top:0"><dt>Spelling</dt><dd>British English throughout: <em>colour, organisation, summarise, catalogue</em>.</dd></div>' +
+          '<div class="dl-row"><dt>Capitalisation</dt><dd>Sentence case for headings, buttons, and labels. Avoid ALL CAPS outside small mono tags.</dd></div>' +
+          '<div class="dl-row"><dt>Voice</dt><dd>Active voice — “We saved your draft” rather than “Your draft has been saved.”</dd></div>' +
+          '<div class="dl-row"><dt>Numbers</dt><dd>Use numerals with <code>tabular-nums</code> in tables, timestamps, metrics, and dates.</dd></div>' +
+          '<div class="dl-row" style="border-bottom:0;padding-bottom:0"><dt>Punctuation</dt><dd>Skip full stops on buttons, short labels, and single-line headings.</dd></div>' +
+          "</dl></div></section>";
+
+        ctx.mount.querySelectorAll("[data-tone]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var k = btn.getAttribute("data-tone");
+            var info = toneContexts[k];
+            ctx.mount.querySelectorAll("[data-tone]").forEach(function (x) {
+              var on = x === btn;
+              x.classList.toggle("is-active", on);
+              x.setAttribute("aria-selected", String(on));
+            });
+            ctx.mount.querySelector("#tone-label").textContent = info.label;
+            ctx.mount.querySelector("#tone-sample").textContent = info.sample;
+            ctx.mount.querySelector("#tone-note").textContent = info.note;
+          });
+        });
+      },
+    },
+
+    /* 4. Colors */
     {
       id: "colors",
       title: "Colors",
@@ -179,7 +377,7 @@
             title: "Business Colour Worlds · akn.org.uk",
             swatches: [
               ["Obsidian", "#0A0A09", "Hero & footer"],
-              ["Studio Charcoal", "#11100E", "Work chapters"],
+              ["Studio Charcoal", "#11100E", "Case chapters"],
               ["Bone", "#F2EDE4", "Editorial chapter"],
               ["Signal Orange", "#FF5B12", "Statement band"],
               ["Orange Ink", "#1A0A02", "AAA 6.3:1 on orange"],
@@ -199,13 +397,13 @@
             ],
           },
           {
-            title: "AKN ID & E-Ink Display",
+            title: "Identity & E-Ink Display",
             swatches: [
               ["ID Ground", "#090910", "id.akn.me.uk"],
               ["ID Surface", "#11111B", "Auth card"],
               ["ID Ink", "#F2F2F7", "Primary text"],
-              ["E-Ink Paper", "#F6F5F0", "startpage"],
-              ["E-Ink White", "#FFFFFF", "/display"],
+              ["E-Ink Paper", "#F6F5F0", "Workspace"],
+              ["E-Ink White", "#FFFFFF", "Display mode"],
               ["E-Ink Ink", "#111111", "1.5px rules"],
             ],
           },
@@ -213,6 +411,7 @@
 
         ctx.mount.innerHTML =
           ctx.header("Foundations", "Colors", this.summary) +
+          proportionBarHtml() +
           '<div class="palette-groups">' +
           groups.map(function (g) {
             return (
@@ -249,20 +448,20 @@
       },
     },
 
-    /* 3. Typography */
+    /* 5. Typography */
     {
       id: "typography",
       title: "Typography",
-      summary: "Three deliberate font pairings across Personal, Business, and E-Ink registers. Never fall back to generic default stacks.",
+      summary: "Three deliberate font pairings across Personal editorial, Business statement, and E-Ink utility registers.",
       render: function (ctx) {
         var scaleRows = [
           ["Display", "56px / 0.98", "-0.03em", "var(--display-font)", "Unusually sharp"],
-          ["H1", "40px / 1.06", "-0.025em", "var(--display-font)", "Design System"],
+          ["H1", "44px / 1.04", "-0.03em", "var(--display-font)", "Design System"],
           ["H2", "24px / 1.20", "-0.02em", "var(--display-font)", "Component tokens"],
           ["H3", "16px / 1.35", "-0.015em", "var(--sans-font)", "Interactive state"],
           ["Body", "14.5px / 1.60", "0", "var(--sans-font)", "Hairline structure across every surface."],
           ["Small", "13px / 1.50", "0", "var(--sans-font)", "Secondary descriptions and metadata"],
-          ["Mono Label", "10.5px / 1.40", "0.10em", "var(--mono-font)", "FOUNDATIONS · 2026-12-28"],
+          ["Mono Label", "10.5px / 1.40", "0.10em", "var(--mono-font)", "FOUNDATIONS · 2026"],
         ];
 
         ctx.mount.innerHTML =
@@ -271,9 +470,9 @@
           '<label class="field-label" for="specimen-input">Live specimen text</label>' +
           '<input id="specimen-input" class="input" type="text" value="We build unusually sharp systems." maxlength="80" />' +
           "</div>" +
-          '<article class="type-card"><div class="type-meta"><span class="mono-tag">Personal · akn.me.uk</span><span class="mono-dim">Newsreader · IBM Plex Sans · IBM Plex Mono</span></div><p class="type-sample-personal" data-specimen>We build unusually sharp systems.</p><p class="doc-p" style="margin:0;font-family:\'IBM Plex Sans\',sans-serif">Body copy sits in IBM Plex Sans at <code>14.5–15px / 1.62</code> with natural italics and hairline-underlined links. Tabular mono marks years, frame IDs, and clocks.</p></article>' +
-          '<article class="type-card"><div class="type-meta"><span class="mono-tag">Business · akn.org.uk</span><span class="mono-dim">Instrument Serif · Bricolage Grotesque · IBM Plex Mono</span></div><p class="type-sample-business"><span data-spec-pre>We build </span><em data-spec-em>unusually sharp</em><span data-spec-suf> systems.</span></p><p class="doc-p" style="margin:0;font-family:\'Bricolage Grotesque\',sans-serif">One italic Instrument Serif phrase in <code>#FF5B12</code> inside crisp Bricolage Grotesque headlines. Uppercase mono tags carry <code>0.12–0.14em</code> tracking.</p></article>' +
-          '<article class="type-card type-card--eink"><div class="type-meta"><span class="mono-tag mono-tag--eink">E-Ink · /display</span><span class="mono-dim">JetBrains Mono · tabular-nums</span></div><p class="type-sample-eink" data-specimen>We build unusually sharp systems.</p><p class="mono" style="margin:0;font-size:0.72rem;font-variant-numeric:tabular-nums;color:#525049">16:04 UTC · 194/194 PASS · 0PX RADIUS · 1.5PX #111111 RULE</p></article>' +
+          '<article class="type-card"><div class="type-meta"><span class="mono-tag">Personal editorial</span><span class="mono-dim">Newsreader · IBM Plex Sans · IBM Plex Mono</span></div><p class="type-sample-personal" data-specimen>We build unusually sharp systems.</p><p class="doc-p" style="margin:0;font-family:\'IBM Plex Sans\',sans-serif">Body copy pairs IBM Plex Sans with natural italics and hairline-underlined links. Tabular monospace anchors dates, timestamps, and ledger figures.</p></article>' +
+          '<article class="type-card"><div class="type-meta"><span class="mono-tag">Business statement</span><span class="mono-dim">Instrument Serif · Bricolage Grotesque · IBM Plex Mono</span></div><p class="type-sample-business"><span data-spec-pre>We build </span><em data-spec-em>unusually sharp</em><span data-spec-suf> systems.</span></p><p class="doc-p" style="margin:0;font-family:\'Bricolage Grotesque\',sans-serif">One italic Instrument Serif phrase in <code>#FF5B12</code> inside bold Bricolage Grotesque headlines. Uppercase mono tags carry crisp tracking.</p></article>' +
+          '<article class="type-card type-card--eink"><div class="type-meta"><span class="mono-tag mono-tag--eink">E-Ink utility</span><span class="mono-dim">JetBrains Mono · tabular-nums</span></div><p class="type-sample-eink" data-specimen>We build unusually sharp systems.</p><p class="mono" style="margin:0;font-size:0.72rem;font-variant-numeric:tabular-nums;color:#525049">16:04 UTC · 0PX RADIUS · 1.5PX #111111 RULE</p></article>' +
           '<section class="doc-section"><h2 class="doc-h2">Type scale</h2><div class="table-wrap"><table class="spec-table"><thead><tr><th>Role</th><th>Size / LH</th><th>Tracking</th><th>Sample</th></tr></thead><tbody>' +
           scaleRows.map(function (r) {
             return (
@@ -311,11 +510,11 @@
       },
     },
 
-    /* 4. Grid & Layout */
+    /* 6. Grid & Layout */
     {
       id: "grid",
       title: "Grid & Layout",
-      summary: "Three disciplined frame geometries, a 4px spacing scale, and breakpoints tested at 390px, 960px, and 1440px.",
+      summary: "Three disciplined frame geometries, a 4px spacing scale, and breakpoints tested across phone, tablet, and desktop.",
       render: function (ctx) {
         var spacings = [
           ["--sp-1", "4px"], ["--sp-2", "8px"], ["--sp-3", "12px"], ["--sp-4", "16px"],
@@ -328,8 +527,8 @@
         ctx.mount.innerHTML =
           ctx.header("Foundations", "Grid & Layout", this.summary) +
           '<div class="demo-card">' +
-          '<div class="demo-head"><div class="demo-head-info"><div class="demo-head-title">12-column hairline grid</div><div class="demo-head-desc">Collapses to 6 columns below 640px and 1-column stacks for cards.</div></div>' +
-          '<div class="demo-controls"><div class="tabs-pill" id="grid-mode-tabs"><button type="button" class="tab-pill-btn is-active" data-gm="12">12-col</button><button type="button" class="tab-pill-btn" data-gm="personal">900px Personal</button><button type="button" class="tab-pill-btn" data-gm="biz">Full-bleed Biz</button></div></div></div>' +
+          '<div class="demo-head"><div class="demo-head-info"><div class="demo-head-title">12-column hairline grid</div><div class="demo-head-desc">Collapses to 6 columns on narrow screens and single-column stacks for cards.</div></div>' +
+          '<div class="demo-controls"><div class="tabs-pill" id="grid-mode-tabs"><button type="button" class="tab-pill-btn is-active" data-gm="12">12-col</button><button type="button" class="tab-pill-btn" data-gm="personal">900px Reading</button><button type="button" class="tab-pill-btn" data-gm="biz">Full-bleed</button></div></div></div>' +
           '<div class="demo-stage demo-stage--col">' +
           '<div class="layout-demo-frame" id="grid-preview-frame"><div class="grid-cols-12">' + cells + "</div></div>" +
           "</div></div>" +
@@ -338,11 +537,11 @@
             return '<div class="space-row"><code style="font-size:11px">' + sp[0] + '</code><span class="mono-dim tnum">' + sp[1] + '</span><div class="space-bar" style="width:' + sp[1] + '"></div></div>';
           }).join("") +
           "</div></section>" +
-          '<section class="doc-section"><h2 class="doc-h2">Breakpoints</h2><div class="table-wrap"><table class="spec-table"><thead><tr><th>Token</th><th>Width</th><th>Behaviour</th></tr></thead><tbody>' +
-          '<tr><td><strong>Mobile</strong></td><td class="mono tnum">390px</td><td>Drawer sidebar, 1-col grids, horizontal-scroll tables, 0px overflow</td></tr>' +
-          '<tr><td><strong>Collapse</strong></td><td class="mono tnum">960px</td><td>Sticky sidebar switches to slide-over drawer; compact topbar controls</td></tr>' +
-          '<tr><td><strong>Tablet</strong></td><td class="mono tnum">1080px</td><td>Component index switches from 3 columns to 2 columns</td></tr>' +
-          '<tr><td><strong>Desktop</strong></td><td class="mono tnum">1440px</td><td>252px sticky sidebar + 880px centred docs column</td></tr>' +
+          '<section class="doc-section"><h2 class="doc-h2">Breakpoints</h2><div class="table-wrap"><table class="spec-table"><thead><tr><th>Tier</th><th>Width</th><th>Behaviour</th></tr></thead><tbody>' +
+          '<tr><td><strong>Mobile</strong></td><td class="mono tnum">390px</td><td>Slide-over navigation, single-column grids, horizontal-scroll tables</td></tr>' +
+          '<tr><td><strong>Collapse</strong></td><td class="mono tnum">960px</td><td>Sticky sidebar moves into a drawer; compact header controls</td></tr>' +
+          '<tr><td><strong>Tablet</strong></td><td class="mono tnum">1080px</td><td>Catalog matrix adapts from 3 columns to 2 columns</td></tr>' +
+          '<tr><td><strong>Desktop</strong></td><td class="mono tnum">1440px</td><td>252px sticky navigation rail + 880px centred content column</td></tr>' +
           "</tbody></table></div></section>";
 
         var frame = ctx.mount.querySelector("#grid-preview-frame");
@@ -355,16 +554,16 @@
             } else if (mode === "personal") {
               frame.innerHTML =
                 '<div style="max-width:560px;margin:0 auto;display:grid;grid-template-columns:1.2fr 0.8fr;gap:12px">' +
-                '<div style="padding:18px;border:1px dashed var(--accent);border-radius:8px;background:var(--accent-soft);font-family:var(--mono-font);font-size:11px;color:var(--accent)">Masthead / Bio (900px max)</div>' +
-                '<div style="padding:18px;border:1px dashed var(--border-strong);border-radius:8px;background:var(--backing);font-family:var(--mono-font);font-size:11px;color:var(--muted)">Ferrofluid (220px)</div>' +
+                '<div style="padding:18px;border:1px dashed var(--accent);border-radius:4px;background:var(--accent-soft);font-family:var(--mono-font);font-size:11px;color:var(--accent)">Reading Column (900px max)</div>' +
+                '<div style="padding:18px;border:1px dashed var(--border-strong);border-radius:4px;background:var(--backing);font-family:var(--mono-font);font-size:11px;color:var(--muted)">Specimen</div>' +
                 "</div>";
             } else {
               frame.innerHTML =
-                '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:6px;overflow:hidden;border:1px solid var(--border-strong)">' +
+                '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:4px;overflow:hidden;border:1px solid var(--border-strong)">' +
                 '<div style="padding:20px 10px;background:#0A0A09;color:#F2EDE4;font-family:var(--mono-font);font-size:10px;text-align:center">Obsidian</div>' +
                 '<div style="padding:20px 10px;background:#11100E;color:#F2EDE4;font-family:var(--mono-font);font-size:10px;text-align:center">Charcoal</div>' +
                 '<div style="padding:20px 10px;background:#F2EDE4;color:#100F0D;font-family:var(--mono-font);font-size:10px;text-align:center">Bone</div>' +
-                '<div style="padding:20px 10px;background:#FF5B12;color:#1A0A02;font-family:var(--mono-font);font-size:10px;text-align:center">Orange</div>' +
+                '<div style="padding:20px 10px;background:#FF5B12;color:#1A0A02;font-family:var(--mono-font);font-size:10px;text-align:center">Signal</div>' +
                 "</div>";
             }
           });
@@ -372,44 +571,44 @@
       },
     },
 
-    /* 5. Surfaces & Brands */
+    /* 7. Surfaces & Brands */
     {
       id: "surfaces",
       title: "Surfaces & Brands",
-      summary: "Architecture decisions across all 5 AKN surfaces, material elevation planes, and the strict Auracare entity boundary.",
+      summary: "Brand architecture across AKN’s product surfaces, elevation planes, and independent entity boundaries.",
       render: function (ctx) {
         ctx.mount.innerHTML =
           ctx.header("Foundations", "Surfaces & Brands", this.summary) +
-          '<div class="table-wrap"><table class="spec-table"><thead><tr><th>Surface</th><th>Frame &amp; Header</th><th>Signature Detail</th><th>Ground / Accent</th></tr></thead><tbody>' +
-          '<tr><td><strong>akn.me.uk</strong></td><td>900px frame; empty left on <code>/</code> (zero AKN logo); text-only <code>← Ahnaf Kabir</code> on subpages; borderless <code>⌘</code>, lock &amp; theme</td><td>Calm monograph, Ferrofluid specimen, 4-across <code>4:3</code> contact sheet, 3-slot footer (Contact menu, <code>82px</code> signature, secret clock tray)</td><td class="mono">#FAFAF7 / #EA580C<br/>#0E0E0D / #FF5B12</td></tr>' +
-          '<tr><td><strong>akn.org.uk</strong></td><td>Full-viewport takeovers; bare floating top-right 7-polygon AKN mark; zero hero eyebrow</td><td>Obsidian → charcoal → bone → signal orange chapters; horizontal footer rows; thin wireframe <code>AKN</code> monument; grid strobe loader</td><td class="mono">#0A0A09 / #F2EDE4<br/>#FF5B12</td></tr>' +
-          '<tr><td><strong>id.akn.me.uk</strong></td><td>900px portal shell, 400px sign-in card</td><td>Direct destination heading (<code>Sign in to Startpage</code>) + host subtitle; social icon row; aknPBX call-to-verify; zero boxed context pill</td><td class="mono">#090910 / #F2F2F7</td></tr>' +
-          '<tr><td><strong>startpage.akn.me.uk</strong></td><td>Utility cockpit + TV mode + <code>/display</code> e-ink</td><td>Sharp 0px e-ink print rules, tabular monospace data, keyboard-scoped shortcuts</td><td class="mono">#F6F5F0 / #FFFFFF<br/>#111111</td></tr>' +
-          '<tr><td><strong>iris.akn.me.uk</strong></td><td>Full-bleed masonry roll</td><td>Uncropped aspect-honest thumbnails, keyboard-navigable lightbox</td><td class="mono">Darkroom neutral</td></tr>' +
-          '<tr class="row-boundary"><td><strong>Auracare</strong></td><td>Separate org (<code>auracarehq/*</code>)</td><td>Strictly separate clinical/pharmacy design system — zero shared tokens, logos, identifiers, or copy</td><td class="mono">Out of scope</td></tr>' +
+          '<div class="table-wrap"><table class="spec-table"><thead><tr><th>Surface</th><th>Role &amp; Layout</th><th>Visual Character</th><th>Ground / Accent</th></tr></thead><tbody>' +
+          '<tr><td><strong>akn.me.uk</strong></td><td>Personal monograph, 900px reading frame</td><td>Calm editorial hierarchy, warm paper grounds, hairline work ledger, ambient specimen</td><td class="mono">#FAFAF7 / #EA580C<br/>#0E0E0D / #FF5B12</td></tr>' +
+          '<tr><td><strong>akn.org.uk</strong></td><td>Company website, full-bleed chapters</td><td>Bold colour-world transitions, display serif statements, architectural wireframe mark</td><td class="mono">#0A0A09 / #F2EDE4<br/>#FF5B12</td></tr>' +
+          '<tr><td><strong>id.akn.me.uk</strong></td><td>Identity portal, centred 400px card</td><td>Focused dark surface, direct destination heading, minimal chrome</td><td class="mono">#090910 / #F2F2F7</td></tr>' +
+          '<tr><td><strong>startpage.akn.me.uk</strong></td><td>Workspace dashboard &amp; display mode</td><td>High-contrast utility density, keyboard controls, 0px matte e-ink option</td><td class="mono">#F6F5F0 / #FFFFFF<br/>#111111</td></tr>' +
+          '<tr><td><strong>iris.akn.me.uk</strong></td><td>Photography archive</td><td>Uncropped aspect-honest contact sheets with quiet darkroom framing</td><td class="mono">Darkroom neutral</td></tr>' +
+          '<tr class="row-boundary"><td><strong>Auracare</strong></td><td>Independent entity</td><td>Separate clinical organisation with its own brand system, tokens, and repositories</td><td class="mono">Independent</td></tr>' +
           "</tbody></table></div>" +
           '<section class="doc-section"><h2 class="doc-h2">Material elevation planes</h2><div class="live-grid">' +
-          '<div class="card" style="background:var(--bg)"><span class="mono-tag">00 Ground</span><div class="live-domain" style="margin-top:6px">--bg</div><p class="live-desc" style="margin:4px 0 0">Canvas base behind all documents and headers.</p></div>' +
-          '<div class="card"><span class="mono-tag">01 Backing</span><div class="live-domain" style="margin-top:6px">--backing</div><p class="live-desc" style="margin:4px 0 0">Cards, tables, inputs, and stage canvases bounded by 1px hairline.</p></div>' +
-          '<div class="card card--surface"><span class="mono-tag">02 Surface</span><div class="live-domain" style="margin-top:6px">--surface</div><p class="live-desc" style="margin:4px 0 0">Recessed headers, footers, chips, and segmented switch tracks.</p></div>' +
-          '<div class="card" style="box-shadow:var(--shadow-popover)"><span class="mono-tag">03 Popover</span><div class="live-domain" style="margin-top:6px">--shadow-popover</div><p class="live-desc" style="margin:4px 0 0">Modals, command palette, hover menus, and tooltips.</p></div>' +
-          '<div class="card" style="background:var(--socket-bg);box-shadow:var(--socket-shadow);border:0"><span class="mono-tag">04 Recessed Socket</span><div class="live-domain" style="margin-top:6px">--socket-shadow</div><p class="live-desc" style="margin:4px 0 0">Apple-depth well housing tactile hardware keycaps.</p></div>' +
-          '<div class="card" style="background:#fff;color:#111;border:1.5px solid #111;border-radius:0"><span class="mono-tag mono-tag--eink">05 E-Ink Print</span><div class="live-domain" style="margin-top:6px">0px Radius</div><p class="live-desc" style="margin:4px 0 0;color:#525049">Matte high-contrast paper display surface.</p></div>' +
+          '<div class="live-card" style="background:var(--bg)"><span class="mono-tag">00 Ground</span><div class="live-domain" style="margin-top:6px">--bg</div><p class="live-desc" style="margin:4px 0 0">Canvas base behind all documents and headers.</p></div>' +
+          '<div class="live-card"><span class="mono-tag">01 Backing</span><div class="live-domain" style="margin-top:6px">--backing</div><p class="live-desc" style="margin:4px 0 0">Cards, tables, inputs, and specimen stages bounded by 1px hairlines.</p></div>' +
+          '<div class="live-card" style="background:var(--surface)"><span class="mono-tag">02 Surface</span><div class="live-domain" style="margin-top:6px">--surface</div><p class="live-desc" style="margin:4px 0 0">Recessed headers, footers, chips, and segmented control tracks.</p></div>' +
+          '<div class="live-card" style="box-shadow:var(--shadow-popover)"><span class="mono-tag">03 Popover</span><div class="live-domain" style="margin-top:6px">--shadow-popover</div><p class="live-desc" style="margin:4px 0 0">Modals, command palette, hover menus, and tooltips.</p></div>' +
+          '<div class="live-card" style="background:var(--socket-bg);box-shadow:var(--socket-shadow)"><span class="mono-tag">04 Recessed Socket</span><div class="live-domain" style="margin-top:6px">--socket-shadow</div><p class="live-desc" style="margin:4px 0 0">Milled well housing tactile hardware-style keycaps.</p></div>' +
+          '<div class="live-card" style="background:#fff;color:#111"><span class="mono-tag mono-tag--eink">05 E-Ink Print</span><div class="live-domain" style="margin-top:6px">0px Radius</div><p class="live-desc" style="margin:4px 0 0;color:#525049">Matte high-contrast paper display surface.</p></div>' +
           "</div></section>";
       },
     },
 
-    /* 6. Marks, Icons & Signature */
+    /* 8. Marks, Icons & Signature */
     {
       id: "icons",
       title: "Marks, Icons & Signature",
-      summary: "Exact 7-polygon AKN mark (Business only), verbatim drawn personal signature (Personal footer only), and 24 crisp 1.5px UI icons.",
+      summary: "Geometric 7-polygon AKN mark, drawn personal signature, and 24 crisp 1.5px stroke interface icons.",
       render: function (ctx) {
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         ctx.mount.innerHTML =
           ctx.header("Foundations", "Marks, Icons & Signature", this.summary) +
           '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:14px">' +
-          '<span class="mono-dim">Test surface:</span>' +
+          '<span class="mono-dim">Contrast surface:</span>' +
           '<div class="tabs-pill" id="mark-surf-tabs">' +
           '<button type="button" class="tab-pill-btn is-active" data-ms="obsidian">Obsidian</button>' +
           '<button type="button" class="tab-pill-btn" data-ms="bone">Bone</button>' +
@@ -418,7 +617,7 @@
           '<button type="button" class="btn btn--secondary btn--sm" id="replay-mark-btn">Replay stroke draw</button>' +
           "</div>" +
           '<div class="mark-grid" id="mark-grid" data-surface="obsidian">' +
-          '<div class="mark-card"><div class="mark-stage"><svg class="mark-solid" viewBox="0 0 1848.34 792.34"><use href="#akn-mark"/></svg></div><div class="mark-caption"><strong>Solid corner</strong><span class="mono-dim">akn.org.uk · 42–56px</span></div></div>' +
+          '<div class="mark-card"><div class="mark-stage"><svg class="mark-solid" viewBox="0 0 1848.34 792.34"><use href="#akn-mark"/></svg></div><div class="mark-caption"><strong>Solid mark</strong><span class="mono-dim">Company identity · 42–56px</span></div></div>' +
           '<div class="mark-card"><div class="mark-stage"><svg class="mark-wire is-drawn" id="mark-wire-demo" viewBox="0 0 1848.34 792.34">' +
           '<polygon points="414 119.96 824.03 792.34 975.58 792.34 487.72 0 414 119.96"/>' +
           '<polygon points="0 792.27 151.61 792.27 460.97 285.23 386.9 163.83 0 792.27"/>' +
@@ -428,7 +627,7 @@
           '<polygon points="1216.38 0 1216.38 125.46 1806.52 792.27 1848.34 792.27 1848.34 665.65 1259.35 0 1216.38 0"/>' +
           '<polygon points="485.77 531.51 200.12 531.51 200.12 652.72 559.68 652.72 485.77 531.51"/>' +
           "</svg></div>" +
-          '<div class="mark-caption"><strong>Wireframe loader</strong><span class="mono-dim">stroke-dashoffset draw</span></div></div>' +
+          '<div class="mark-caption"><strong>Wireframe loader</strong><span class="mono-dim">Sequential stroke draw</span></div></div>' +
           '<div class="mark-card mark-card--wide"><div class="mark-stage mark-stage--monument"><svg class="mark-monument" viewBox="0 0 1848.34 792.34">' +
           '<polygon points="414 119.96 824.03 792.34 975.58 792.34 487.72 0 414 119.96"/>' +
           '<polygon points="0 792.27 151.61 792.27 460.97 285.23 386.9 163.83 0 792.27"/>' +
@@ -438,11 +637,11 @@
           '<polygon points="1216.38 0 1216.38 125.46 1806.52 792.27 1848.34 792.27 1848.34 665.65 1259.35 0 1216.38 0"/>' +
           '<polygon points="485.77 531.51 200.12 531.51 200.12 652.72 559.68 652.72 485.77 531.51"/>' +
           "</svg></div>" +
-          '<div class="mark-caption"><strong>Footer monument (hover to tint)</strong><span class="mono-dim">1.15px non-scaling-stroke · never cyan on orange</span></div></div>' +
+          '<div class="mark-caption"><strong>Footer monument (hover to tint)</strong><span class="mono-dim">Adaptive contrast across dark, bone, and signal orange surfaces</span></div></div>' +
           "</div>" +
           '<div class="sig-row">' +
-          '<div class="mark-card"><div class="sig-stage" id="sig-footer-mount"></div><div class="mark-caption"><strong>Personal footer signature</strong><span class="mono-dim">82px · strokeScale 1.55 · click to redraw</span></div></div>' +
-          '<div class="mark-card"><div class="sig-stage" id="sig-full-mount"></div><div class="mark-caption"><strong>Display signature</strong><span class="mono-dim">148px · strokeScale 1.0 · click to redraw</span></div></div>' +
+          '<div class="mark-card"><div class="sig-stage" id="sig-footer-mount"></div><div class="mark-caption"><strong>Compact signature</strong><span class="mono-dim">82px · click to redraw</span></div></div>' +
+          '<div class="mark-card"><div class="sig-stage" id="sig-full-mount"></div><div class="mark-caption"><strong>Display signature</strong><span class="mono-dim">148px · click to redraw</span></div></div>' +
           "</div>" +
           '<section class="doc-section">' +
           '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">' +
@@ -475,7 +674,7 @@
             var paths = SIG_STROKES.map(function (st) {
               return '<path class="sig-stroke" pathLength="1" d="' + st.d + '" stroke="currentColor" stroke-width="' + (st.width * scale) + '" stroke-linecap="round" stroke-linejoin="round" style="animation-delay:' + st.delay + 's;animation-duration:' + st.duration + 's"/>';
             }).join("");
-            el.innerHTML = '<button type="button" class="' + (anim ? "sig-draw" : "") + '" aria-label="Redraw Ahnaf Kabir signature" style="width:' + width + 'px;max-width:100%;background:none;border:0;padding:0;color:inherit;cursor:pointer;display:inline-block"><svg viewBox="0 0 526.13 285.84" fill="none" style="width:100%;height:auto;display:block;overflow:visible">' + paths + "</svg></button>";
+            el.innerHTML = '<button type="button" class="' + (anim ? "sig-draw" : "") + '" aria-label="Redraw signature" style="width:' + width + 'px;max-width:100%;background:none;border:0;padding:0;color:inherit;cursor:pointer;display:inline-block"><svg viewBox="0 0 526.13 285.84" fill="none" style="width:100%;height:auto;display:block;overflow:visible">' + paths + "</svg></button>";
             el.querySelector("button").addEventListener("click", function () { draw(true); });
           }
           draw(!reduce);
@@ -506,11 +705,11 @@
       },
     },
 
-    /* 7. Motion */
+    /* 9. Motion */
     {
       id: "motion",
       title: "Motion",
-      summary: "One shared optical ease-out curve across every site: cubic-bezier(0.22, 1, 0.36, 1). Zero bounce, zero sluggish ease-in.",
+      summary: "Purposeful, confident, never bouncy. Every transition shares one optical deceleration curve.",
       render: function (ctx) {
         var timers = [];
         var miniGlyphs = [
@@ -526,7 +725,7 @@
           '<div class="demo-card">' +
           '<div class="demo-head"><div class="demo-head-info"><div class="demo-head-title">Optical curve</div><div class="demo-head-desc"><code>cubic-bezier(0.22, 1, 0.36, 1)</code> — crisp launch, calm deceleration.</div></div></div>' +
           '<div class="demo-stage" style="justify-content:space-between;gap:24px">' +
-          '<svg width="160" height="160" viewBox="0 0 160 160" style="flex-shrink:0;border:1px solid var(--border);border-radius:8px;background:var(--surface)">' +
+          '<svg width="160" height="160" viewBox="0 0 160 160" style="flex-shrink:0;border:1px solid var(--border);border-radius:6px;background:var(--surface)">' +
           '<line x1="20" y1="140" x2="140" y2="20" stroke="var(--border-strong)" stroke-dasharray="4 4"/>' +
           '<line x1="20" y1="140" x2="46.4" y2="20" stroke="var(--muted)" stroke-width="1"/>' +
           '<line x1="140" y1="20" x2="63.2" y2="20" stroke="var(--muted)" stroke-width="1"/>' +
@@ -534,14 +733,14 @@
           '<circle cx="46.4" cy="20" r="3.5" fill="var(--accent)"/><circle cx="63.2" cy="20" r="3.5" fill="var(--accent)"/>' +
           "</svg>" +
           '<div style="flex:1;min-width:220px"><div class="dl">' +
-          '<div class="dl-row"><dt>150–200ms</dt><dd>Hover colour, border ring, chevron slide</dd></div>' +
-          '<div class="dl-row"><dt>220–280ms</dt><dd>Surface colour sync, popover reveal, underline draw</dd></div>' +
-          '<div class="dl-row"><dt>320–360ms</dt><dd><code>aknFadeIn</code> entrance (6px rise, 55ms stagger) &amp; tray slide</dd></div>' +
-          '<div class="dl-row"><dt>scale(0.96)</dt><dd>Active press feedback on buttons &amp; recessed keycaps</dd></div>' +
+          '<div class="dl-row"><dt>150–200ms</dt><dd>Hover colour, border ring, chevron reveal</dd></div>' +
+          '<div class="dl-row"><dt>220–280ms</dt><dd>Surface transitions, popover reveals, underline draws</dd></div>' +
+          '<div class="dl-row"><dt>320–360ms</dt><dd>Section entrances and sliding panel choreography</dd></div>' +
+          '<div class="dl-row"><dt>scale(0.96)</dt><dd>Tactile press response on buttons and keycaps</dd></div>' +
           "</div></div></div></div>" +
           '<div class="motion-grid">' +
           '<div class="card" style="display:flex;flex-direction:column;gap:12px">' +
-          '<div style="display:flex;justify-content:space-between;align-items:center"><strong>aknFadeIn stagger</strong><button type="button" class="btn btn--secondary btn--sm" id="replay-fade-btn">Replay</button></div>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center"><strong>Staggered entrance</strong><button type="button" class="btn btn--secondary btn--sm" id="replay-fade-btn">Replay</button></div>' +
           '<div class="fade-demo" id="fade-demo">' +
           '<div class="fade-block" style="--stagger:0">01 Masthead</div>' +
           '<div class="fade-block" style="--stagger:1">02 Work ledger</div>' +
@@ -551,7 +750,7 @@
           '<div class="card" style="display:flex;flex-direction:column;gap:12px">' +
           '<div style="display:flex;justify-content:space-between;align-items:center"><strong>Grid strobe loader</strong><button type="button" class="btn btn--secondary btn--sm" id="replay-grid-btn">Replay</button></div>' +
           '<div class="mini-grid-stage" id="mini-grid-stage"></div>' +
-          '<p class="mono-dim" style="margin:0">Skipped on repeat session visits &amp; <code>prefers-reduced-motion</code>.</p>' +
+          '<p class="mono-dim" style="margin:0">Skipped on repeat visits and reduced-motion settings.</p>' +
           "</div></div>";
 
         var fadeDemo = ctx.mount.querySelector("#fade-demo");
@@ -587,11 +786,11 @@
       },
     },
 
-    /* 8. Ferrofluid */
+    /* 10. Ferrofluid */
     {
       id: "ferrofluid",
       title: "Ferrofluid",
-      summary: "Signature 7-ball square-grid pixel metaball simulation used beside the bio on akn.me.uk. Reacts to pointer and active register.",
+      summary: "Generative pixel-metaball specimen used as an ambient visual accent. Responds to pointer movement and the active register.",
       render: function (ctx) {
         ctx.mount.innerHTML =
           ctx.header("Foundations", "Ferrofluid", this.summary, ["akn.me.uk"]) +
@@ -603,7 +802,7 @@
           '<label class="ferro-control"><span>Speed <strong id="val-speed">1.15</strong></span><input class="slider" type="range" id="ctrl-speed" min="0.2" max="2.6" step="0.05" value="1.15"/></label>' +
           '<label class="ferro-control"><span>Threshold <strong id="val-threshold">0.90</strong></span><input class="slider" type="range" id="ctrl-threshold" min="0.5" max="1.6" step="0.05" value="0.9"/></label>' +
           '<button type="button" class="btn btn--secondary btn--sm" id="ferro-reset">Reset defaults</button>' +
-          '<p class="mono-dim" style="margin:0">Move pointer across the canvas to attract drops. Switch register in the top bar to preview light/dark palettes.</p>' +
+          '<p class="mono-dim" style="margin:0">Move the pointer across the canvas to attract drops. Switch register above to preview light and dark palettes.</p>' +
           "</div></div>";
 
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -758,34 +957,6 @@
           window.removeEventListener("resize", onResize);
           window.__aknFerroRender = null;
         });
-      },
-    },
-
-    /* 9. Rules & Anti-Slop */
-    {
-      id: "rules",
-      title: "Rules & Anti-Slop",
-      summary: "Hard-won guardrails earned from shipping and auditing every live AKN surface.",
-      render: function (ctx) {
-        ctx.mount.innerHTML =
-          ctx.header("Foundations", "Rules & Anti-Slop", this.summary) +
-          '<div class="rules-grid">' +
-          '<div class="rules-col"><h2 class="rules-head">Do</h2><ul class="rules-list">' +
-          '<li>Keep copy concrete and buzzword-free (<em>&ldquo;We build unusually sharp systems.&rdquo;</em>).</li>' +
-          '<li>Reserve media space up front (<code>aspect-ratio: 16 / 9</code> on letter feature images) and inject heading IDs/TOC during SSR to hold CLS at <code>0</code>.</li>' +
-          '<li>Sample surface colour directly behind floating UI marks (<code>section[data-surface], footer[data-surface]</code>).</li>' +
-          '<li>State geography naturally once: <em>London, Manchester, the US, Hong Kong, China, and Singapore</em>.</li>' +
-          '<li>Give every interactive control clean <code>:hover</code> and <code>:focus-visible</code> states plus <code>0</code> overflow at <code>390×844</code>.</li>' +
-          '<li>Keep every outside seam tested with real recordings and zero-CLS copy feedback.</li>' +
-          "</ul></div>" +
-          '<div class="rules-col"><h2 class="rules-head rules-head--avoid">Don&rsquo;t</h2><ul class="rules-list">' +
-          '<li>No AI clichés: <em>&ldquo;AI operating system&rdquo;</em>, <em>&ldquo;Agentic&rdquo;</em>, <em>&ldquo;unleash&rdquo;</em>, pulsing eyebrow dots, or <em>&ldquo;Interactive field&rdquo;</em> badges.</li>' +
-          '<li>No copying reference sites wholesale (no Paco italic opener / top blur / motto; no Fabian <code>Present</code> badges).</li>' +
-          '<li>No AKN logo on <code>akn.me.uk</code>, no bordered <code>Continue to &lt;App&gt;</code> pill on <code>id.akn.me.uk</code>, no hint text inside the clock popover.</li>' +
-          '<li>No <code>mix-blend-mode: difference</code> over <code>#FF5B12</code> (inverts to cyan <code>#00A4ED</code>).</li>' +
-          '<li>No browser-chrome card screenshots, confidential client names, or Auracare cross-pollution.</li>' +
-          '<li>No unguarded <code>requestAnimationFrame</code> or <code>setInterval</code> leaks across route changes.</li>' +
-          "</ul></div></div>";
       },
     },
   ];

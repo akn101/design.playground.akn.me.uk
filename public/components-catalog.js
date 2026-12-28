@@ -133,8 +133,8 @@
               '<div class="note"><div class="note-body">' + INFO_ICON + "<div><strong>Neutral:</strong> Hairline structure keeps alerts quiet until action is needed.</div></div></div>" +
               '<div class="note note--accent"><div class="note-body">' + INFO_ICON + "<div><strong>Accent:</strong> Business register uses Instrument Serif italic in signal orange.</div></div></div>" +
               '<div class="note note--ok"><div class="note-body">' + INFO_ICON + "<div><strong>Success:</strong> Deployment verified with 0 console errors.</div></div></div>" +
-              '<div class="note note--warn"><div class="note-body">' + ALERT_ICON + "<div><strong>Warning:</strong> Never mix-blend-mode: difference on #FF5B12 orange bands.</div></div></div>" +
-              '<div class="note note--danger"><div class="note-body">' + ALERT_ICON + "<div><strong>Danger:</strong> Auracare assets must never enter AKN repositories.</div></div></div>",
+              '<div class="note note--warn"><div class="note-body">' + ALERT_ICON + "<div><strong>Warning:</strong> Your session expires in 5 minutes. Save drafts to keep working.</div></div></div>" +
+              '<div class="note note--danger"><div class="note-body">' + ALERT_ICON + "<div><strong>Danger:</strong> Deleting this workspace removes all deployments permanently.</div></div></div>",
             code: '<div class="note note--accent">\n  <div class="note-body"><div><strong>Accent:</strong> Concise message.</div></div>\n</div>',
           }) +
           ctx.demoCard({
@@ -156,23 +156,24 @@
       title: "Book & Listening Card",
       category: "Display",
       usedOn: ["akn.me.uk"],
-      summary: "Signature shelf cards inside the akn.me.uk double-click clock tray: curated vinyl/artwork Listening + 3D-spine Reading.",
-      preview: '<div style="display:flex;align-items:center;gap:10px"><span class="shelf-art" style="width:40px;height:40px"><span class="shelf-disc" style="width:20px;height:20px"></span></span><div class="book-card" style="width:40px;height:54px"><span class="book-card-meta">AKN</span></div></div>',
+      summary: "Compact shelf cards pairing a Swiss-editorial album sleeve with a three-dimensional reading spine.",
+      preview: '<div style="display:flex;align-items:center;gap:12px"><span class="album-sleeve album-sleeve--sm"><span class="album-sleeve-band"><span class="album-sleeve-accent"></span></span><span class="album-sleeve-foot"><span>AKN</span><span>01</span></span></span><div class="book-card" style="width:38px;height:52px"><span class="book-card-meta">02</span></div></div>',
       render: function (ctx) {
         ctx.mount.innerHTML =
           ctx.header("Components · Display", "Book & Listening Card", this.summary, this.usedOn) +
           ctx.demoCard({
-            title: "Clock tray shelf pair",
+            title: "Shelf pair",
             body:
               '<div class="shelf-demo">' +
-              '<div class="shelf-slot"><span class="shelf-label">Listening</span><div class="shelf-item"><span class="shelf-art"><span class="shelf-disc"></span></span><div class="shelf-meta"><span class="shelf-title">Rückenfigur</span><span class="shelf-sub">Dardust · S.A.D. Storm and Drugs</span><span class="mono-dim tnum">APPROVED_ARTISTS + iTunes 300×300</span></div></div></div>' +
-              '<div class="shelf-slot"><span class="shelf-label">Reading</span><div class="shelf-item"><div class="book-card"><span class="book-card-meta">2026</span></div><div class="shelf-meta"><span class="shelf-title">Letters &amp; essays</span><span class="shelf-sub">Goodreads RSS / Literal / Open Library</span><span class="mono-dim tnum">Libby has no public API</span></div></div></div>' +
+              '<div class="shelf-slot"><span class="shelf-label">Listening</span><div class="shelf-item"><span class="album-sleeve"><span class="album-sleeve-band"><span class="album-sleeve-accent"></span></span><span class="album-sleeve-foot"><span>AKN</span><span>01</span></span></span><div class="shelf-meta"><span class="shelf-title">Rückenfigur</span><span class="shelf-sub">Dardust · S.A.D. Storm and Drugs</span><span class="mono-dim tnum">Recently played · 2h ago</span></div></div></div>' +
+              '<div class="shelf-slot"><span class="shelf-label">Reading</span><div class="shelf-item"><div class="book-card"><span class="book-card-meta">2026</span></div><div class="shelf-meta"><span class="shelf-title">Letters &amp; essays</span><span class="shelf-sub">Typography, craft, and systems</span><span class="mono-dim tnum">Currently reading</span></div></div></div>' +
               "</div>",
-            code: '<div class="shelf-slot">\n  <span class="shelf-label">Listening</span>\n  <div class="shelf-item"><span class="shelf-art"><span class="shelf-disc"></span></span><div class="shelf-meta"><span class="shelf-title">Rückenfigur</span></div></div>\n</div>',
+            code: '<div class="shelf-slot">\n  <span class="shelf-label">Listening</span>\n  <div class="shelf-item">\n    <span class="album-sleeve"><span class="album-sleeve-band"><span class="album-sleeve-accent"></span></span><span class="album-sleeve-foot"><span>AKN</span><span>01</span></span></span>\n    <div class="shelf-meta"><span class="shelf-title">Rückenfigur</span></div>\n  </div>\n</div>',
           }) +
           ctx.demoCard({
-            title: "Display book spines",
+            title: "Sleeve & book variants",
             body:
+              '<span class="album-sleeve album-sleeve--dark" style="width:74px;height:74px"><span class="album-sleeve-band"><span class="album-sleeve-accent"></span></span><span class="album-sleeve-foot"><span>AKN</span><span>02</span></span></span>' +
               '<div class="book-card book-card--lg"><span class="book-card-title">Elements of Style</span><span class="book-card-meta">OBSIDIAN</span></div>' +
               '<div class="book-card book-card--lg book-card--orange"><span class="book-card-title">Signal &amp; Form</span><span class="book-card-meta">ORANGE</span></div>' +
               '<div class="book-card book-card--lg book-card--paper"><span class="book-card-title">Grid Systems</span><span class="book-card-meta">PAPER</span></div>',
@@ -390,7 +391,7 @@
               '<label class="check-label"><input type="checkbox" class="check-input chk-child" checked/>akn.me.uk</label>' +
               '<label class="check-label"><input type="checkbox" class="check-input chk-child" checked/>akn.org.uk</label>' +
               '<label class="check-label"><input type="checkbox" class="check-input chk-child"/>id.akn.me.uk</label>' +
-              '<label class="check-label is-disabled"><input type="checkbox" class="check-input" disabled/>Auracare (separate org)</label>' +
+              '<label class="check-label is-disabled"><input type="checkbox" class="check-input" disabled/>Archived projects (read-only)</label>' +
               "</div>",
             code: '<label class="check-label">\n  <input type="checkbox" class="check-input" checked />\n  <span>Include dark register</span>\n</label>',
           });
@@ -662,12 +663,12 @@
             code: 'ctx.openDrawer({\n  title: "Inspector",\n  body: "<p>Token details here.</p>",\n});',
           }) +
           ctx.demoCard({
-            title: "Recessed clock tray (akn.me.uk)",
-            desc: "Opened by double-clicking the footer clock — zero hint text in the single-click popover.",
+            title: "Recessed utility tray",
+            desc: "Tactile recessed panel for secondary tools and ambient context.",
             body:
               '<div class="tray-box">' +
-              '<div style="display:flex;align-items:center;gap:14px"><div class="embedded-socket"><button type="button" class="embedded-cmd" id="tray-cmd-btn" aria-label="Open command menu">' + CMD_ICON + '</button></div><div><div style="font-weight:600;font-size:0.88rem">Command</div><div class="mono-dim" id="tray-fb">Apple-depth recessed socket</div></div></div>' +
-              '<div style="display:flex;align-items:center;gap:12px"><span class="shelf-art" style="width:40px;height:40px"><span class="shelf-disc" style="width:20px;height:20px"></span></span><div><div style="font-size:0.84rem;font-weight:600">Rückenfigur</div><div class="mono-dim">Dardust · curated shelf</div></div></div>' +
+              '<div style="display:flex;align-items:center;gap:14px"><div class="embedded-socket"><button type="button" class="embedded-cmd" id="tray-cmd-btn" aria-label="Open command menu">' + CMD_ICON + '</button></div><div><div style="font-weight:600;font-size:0.88rem">Command</div><div class="mono-dim" id="tray-fb">Milled recessed socket</div></div></div>' +
+              '<div style="display:flex;align-items:center;gap:12px"><span class="album-sleeve album-sleeve--sm"><span class="album-sleeve-band"><span class="album-sleeve-accent"></span></span><span class="album-sleeve-foot"><span>AKN</span><span>01</span></span></span><div><div style="font-size:0.84rem;font-weight:600">Rückenfigur</div><div class="mono-dim">Dardust · ambient shelf</div></div></div>' +
               "</div>",
             code: '<div class="embedded-socket">\n  <button class="embedded-cmd" aria-label="Command">⌘</button>\n</div>',
           });
@@ -730,8 +731,8 @@
             code: '<form class="fieldset"><div class="fieldset-body">...</div><div class="fieldset-foot"><span>Hint</span><button class="btn btn--primary btn--sm">Save</button></div></form>',
           }) +
           ctx.demoCard({
-            title: "AKN ID direct destination card",
-            desc: "Replaced the redundant bordered \"Continue to <App>\" context pill.",
+            title: "Direct destination sign-in card",
+            desc: "Direct destination heading keeps authentication focused without extra status chrome.",
             stageClass: "demo-stage--center",
             body: '<div class="id-demo-box"><div class="id-demo-title">Sign in to Startpage</div><div class="id-demo-sub">Use your akn.id account to open startpage.akn.me.uk.</div><button type="button" class="btn btn--accent" style="width:100%;margin-top:16px">Continue with Passkey</button></div>',
             code: '<div class="id-demo-box">\n  <div class="id-demo-title">Sign in to Startpage</div>\n  <div class="id-demo-sub">Use your akn.id account to open startpage.akn.me.uk.</div>\n</div>',
@@ -923,8 +924,8 @@
         ctx.mount.innerHTML =
           ctx.header("Components · Navigation", "Link & NavLink", this.summary, this.usedOn) +
           ctx.demoCard({
-            title: "Link variants & static-flex chevron NavLink",
-            desc: "Static flex layout eliminates transformed-parent collisions like Letter>s.",
+            title: "Link variants & chevron-reveal NavLink",
+            desc: "Editorial underline links, external indicators, and smooth chevron-reveal navigation links.",
             body:
               '<a class="link-editorial" href="#/components/link">Editorial underline</a>' +
               '<a class="link-editorial" href="https://akn.me.uk" target="_blank" rel="noopener noreferrer">akn.me.uk ↗</a>' +
@@ -1005,8 +1006,8 @@
         ctx.mount.innerHTML =
           ctx.header("Components · Overlays", "Popover", this.summary, this.usedOn) +
           ctx.demoCard({
-            title: "Location clock popover (akn.me.uk footer)",
-            desc: "Intentionally contains zero \"2× click\" hint text inside the popover.",
+            title: "Location popover",
+            desc: "Compact floating details anchored to a control, kept focused on one piece of information.",
             body:
               '<div style="padding-top:116px"><div class="popover-wrap">' +
               '<button type="button" class="btn btn--secondary btn--sm mono tnum" id="pop-trig">London · 16:04</button>' +
@@ -1179,9 +1180,9 @@
             body:
               '<div style="display:flex;align-items:center;justify-content:space-between;max-width:420px"><div><div style="font-size:0.86rem;font-weight:500">Reduced motion</div><div class="mono-dim">Disable non-essential transitions</div></div><button type="button" class="switch" role="switch" aria-checked="false" data-sw><span class="switch-thumb"></span></button></div>' +
               '<hr class="sep"/>' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;max-width:420px"><div><div style="font-size:0.86rem;font-weight:500">Auto-sync Apple Music art</div><div class="mono-dim">Curated APPROVED_ARTISTS allowlist</div></div><button type="button" class="switch switch--sm" role="switch" aria-checked="true" data-sw><span class="switch-thumb"></span></button></div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;max-width:420px"><div><div style="font-size:0.86rem;font-weight:500">Automatic dark mode</div><div class="mono-dim">Follow your system appearance preference</div></div><button type="button" class="switch switch--sm" role="switch" aria-checked="true" data-sw><span class="switch-thumb"></span></button></div>' +
               '<hr class="sep"/>' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;max-width:420px;opacity:0.5"><div><div style="font-size:0.86rem;font-weight:500">Show clock tray hint</div><div class="mono-dim">Disabled by design rule</div></div><button type="button" class="switch" role="switch" aria-checked="false" disabled><span class="switch-thumb"></span></button></div>',
+              '<div style="display:flex;align-items:center;justify-content:space-between;max-width:420px;opacity:0.5"><div><div style="font-size:0.86rem;font-weight:500">Email summaries</div><div class="mono-dim">Managed by workspace policy</div></div><button type="button" class="switch" role="switch" aria-checked="false" disabled><span class="switch-thumb"></span></button></div>',
             code: '<button type="button" class="switch" role="switch" aria-checked="true"><span class="switch-thumb"></span></button>',
           });
         ctx.mount.querySelectorAll("[data-sw]").forEach(function (sw) {

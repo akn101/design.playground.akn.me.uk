@@ -33,12 +33,12 @@
   --sp-20: 80px;
   --sp-24: 96px;
 
-  /* Border Radii */
-  --r-xs: 4px;
-  --r-sm: 6px;
-  --r-md: 8px;
-  --r-lg: 12px;
-  --r-xl: 16px;
+  /* Border Radii (tight architectural geometry) */
+  --r-xs: 3px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-xl: 12px;
   --r-pill: 999px;
 
   /* Typography Stacks */
@@ -86,6 +86,9 @@ html[data-register="personal-light"] {
   --accent-hover: #C2410C;
   --accent-soft: rgba(234, 88, 12, 0.10);
   --accent-ink: #FFFFFF;
+  --avatar-accent-bg: #FDECE3;
+  --avatar-accent-fg: #B83D06;
+  --avatar-accent-bd: #F3C4AC;
 
   --ok: #15803D;
   --ok-soft: rgba(21, 128, 61, 0.10);
@@ -136,6 +139,9 @@ html[data-register="personal-dark"] {
   --accent-hover: #FF7133;
   --accent-soft: rgba(255, 91, 18, 0.14);
   --accent-ink: #1A0A02;
+  --avatar-accent-bg: #3B1A0B;
+  --avatar-accent-fg: #FF8E5B;
+  --avatar-accent-bd: #6B2E13;
 
   --ok: #4ADE80;
   --ok-soft: rgba(74, 222, 128, 0.13);
@@ -186,6 +192,9 @@ html[data-register="business"] {
   --accent-hover: #FF7133;
   --accent-soft: rgba(255, 91, 18, 0.16);
   --accent-ink: #1A0A02;
+  --avatar-accent-bg: #381709;
+  --avatar-accent-fg: #FF8E5B;
+  --avatar-accent-bd: #6E2D10;
 
   --ok: #4ADE80;
   --ok-soft: rgba(74, 222, 128, 0.13);
