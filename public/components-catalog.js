@@ -810,9 +810,9 @@
               '<div class="gauge" style="width:88px;height:88px"><svg width="88" height="88" viewBox="0 0 88 88"><circle class="gauge-track" cx="44" cy="44" r="' + r + '" stroke-width="7"/><circle class="gauge-fill" id="g-arc" cx="44" cy="44" r="' + r + '" stroke="var(--accent)" stroke-width="7" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * 0.24).toFixed(2) + '"/></svg><span class="gauge-label" id="g-lbl" style="font-size:1.1rem">76</span></div>' +
               '<div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:14px">' +
               '<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span>Linear progress</span><span class="mono tnum" id="p-lbl">76%</span></div><div class="progress"><div class="progress-fill" id="p-fill" style="width:76%"></div></div></div>' +
-              '<div><div style="font-size:12px;margin-bottom:6px">Indeterminate</div><div class="progress"><div class="progress-fill progress-fill--indeterminate"></div></div></div>' +
+              '<div><div style="font-size:12px;margin-bottom:6px">Indeterminate (macOS)</div><div class="progress"><div class="progress-fill progress-fill--indeterminate"></div></div></div>' +
               "</div></div>",
-            code: '<div class="progress"><div class="progress-fill" style="width:76%"></div></div>',
+            code: '<div class="progress"><div class="progress-fill" style="width:76%"></div></div>\n<div class="progress"><div class="progress-fill progress-fill--indeterminate"></div></div>',
           });
         var sl = ctx.mount.querySelector("#g-slider");
         sl.addEventListener("input", function () {

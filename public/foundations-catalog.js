@@ -411,9 +411,9 @@
           {
             title: "Identity & E-Ink Display",
             swatches: [
-              ["ID Ground", "#090910", "id.akn.me.uk"],
-              ["ID Surface", "#11111B", "Auth card"],
-              ["ID Ink", "#F2F2F7", "Primary text"],
+              ["ID Ground", "#0A0A09", "id.akn.me.uk"],
+              ["ID Surface", "#11100E", "Auth card"],
+              ["ID Ink", "#F2EDE4", "Primary text"],
               ["E-Ink Paper", "#F6F5F0", "Workspace"],
               ["E-Ink White", "#FFFFFF", "Display mode"],
               ["E-Ink Ink", "#111111", "1.5px rules"],
@@ -594,7 +594,7 @@
           '<div class="table-wrap"><table class="spec-table"><thead><tr><th>Surface</th><th>Role &amp; Layout</th><th>Visual Character</th><th>Ground / Accent</th></tr></thead><tbody>' +
           '<tr><td><strong>akn.me.uk</strong></td><td>Personal monograph, 900px reading frame</td><td>Calm editorial hierarchy, warm paper grounds, hairline work ledger, ambient specimen</td><td class="mono">#FAFAF7 / #EA580C<br/>#0E0E0D / #FF5B12</td></tr>' +
           '<tr><td><strong>akn.org.uk</strong></td><td>Company website, full-bleed chapters</td><td>Bold colour-world transitions, display serif statements, architectural wireframe mark</td><td class="mono">#0A0A09 / #F2EDE4<br/>#FF5B12</td></tr>' +
-          '<tr><td><strong>id.akn.me.uk</strong></td><td>Identity portal, centred 400px card</td><td>Focused dark surface, direct destination heading, minimal chrome</td><td class="mono">#090910 / #F2F2F7</td></tr>' +
+          '<tr><td><strong>id.akn.me.uk</strong></td><td>Identity portal, centred 400px card</td><td>Focused AKN obsidian surface, Instrument Serif heading, minimal chrome</td><td class="mono">#0A0A09 / #F2EDE4<br/>#FF5B12</td></tr>' +
           '<tr><td><strong>startpage.akn.me.uk</strong></td><td>Workspace dashboard &amp; display mode</td><td>High-contrast utility density, keyboard controls, 0px matte e-ink option</td><td class="mono">#F6F5F0 / #FFFFFF<br/>#111111</td></tr>' +
           '<tr><td><strong>iris.akn.me.uk</strong></td><td>Photography archive</td><td>Uncropped aspect-honest contact sheets with quiet darkroom framing</td><td class="mono">Darkroom neutral</td></tr>' +
           '<tr class="row-boundary"><td><strong>Auracare</strong></td><td>Independent entity</td><td>Separate clinical organisation with its own brand system, tokens, and repositories</td><td class="mono">Independent</td></tr>' +
