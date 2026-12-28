@@ -6,7 +6,7 @@
     <title>AKN Design System</title>
     <meta
       name="description"
-      content="Interactive reference for the AKN Personal and Business design system — palette tokens, typography, 7-polygon mark, motion curve, components, ferrofluid, and anti-slop rules."
+      content="Interactive catalog for the AKN Personal and Business design system — foundations, tokens, marks, motion, ferrofluid, and 38 live UI components."
     />
     <link rel="canonical" href="https://design.playground.akn.me.uk/" />
     <meta name="robots" content="noindex, nofollow" />
@@ -17,6 +17,7 @@
       href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="./tokens.css" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
@@ -35,612 +36,141 @@
       </defs>
     </svg>
 
-    <!-- Sticky minimal top bar with live Register Switcher -->
+    <!-- Sticky Docs Topbar -->
     <header class="topbar" id="topbar">
       <div class="topbar-inner">
-        <a href="#overview" class="topbar-brand">
-          <svg class="topbar-mark" viewBox="0 0 1848.34 792.34" aria-hidden="true">
-            <use href="#akn-mark" />
-          </svg>
-          <span>Design System</span>
-        </a>
-        <div class="register-switch" role="group" aria-label="Surface register">
-          <button type="button" class="reg-btn is-active" data-set-register="personal-light">
-            Personal Light
+        <div class="topbar-left">
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            id="mobile-menu-btn"
+            aria-label="Open navigation menu"
+            aria-expanded="false"
+            aria-controls="sidebar"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
           </button>
-          <button type="button" class="reg-btn" data-set-register="personal-dark">
-            Personal Dark
+          <a href="#/introduction" class="topbar-brand">
+            <svg class="topbar-mark" viewBox="0 0 1848.34 792.34" aria-hidden="true">
+              <use href="#akn-mark" />
+            </svg>
+            <span class="topbar-title">Design System</span>
+            <span class="topbar-ver">v2</span>
+          </a>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="cmdk-trigger" id="cmdk-trigger" aria-label="Search design system">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <span class="cmdk-trigger-label">Search…</span>
+            <kbd class="kbd kbd--sm">⌘K</kbd>
           </button>
-          <button type="button" class="reg-btn" data-set-register="business">
-            Business
+
+          <div class="register-switch" role="group" aria-label="Surface register">
+            <button type="button" class="reg-btn is-active" data-set-register="personal-light" title="Personal Light (akn.me.uk)">
+              <span class="reg-label-full">Personal Light</span>
+              <span class="reg-label-short">Light</span>
+            </button>
+            <button type="button" class="reg-btn" data-set-register="personal-dark" title="Personal Dark (akn.me.uk)">
+              <span class="reg-label-full">Personal Dark</span>
+              <span class="reg-label-short">Dark</span>
+            </button>
+            <button type="button" class="reg-btn" data-set-register="business" title="Business (akn.org.uk)">
+              <span class="reg-label-full">Business</span>
+              <span class="reg-label-short">Biz</span>
+            </button>
+          </div>
+
+          <button type="button" class="btn btn--secondary btn--sm topbar-tokens-btn" id="tokens-btn">
+            Tokens
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Precision left scroll-anchor scrubber (desktop) -->
-    <nav class="anchor-rail" aria-label="Design system sections">
-      <a class="anchor-item is-active" href="#overview" data-anchor="overview">
-        <span class="anchor-tick" aria-hidden="true"></span>
-        <span class="anchor-label">00 Overview</span>
-      </a>
-      <a class="anchor-item" href="#surfaces" data-anchor="surfaces">
-        <span class="anchor-tick" aria-hidden="true"></span>
-        <span class="anchor-label">01 Surfaces</span>
-      </a>
-      <a class="anchor-item" href="#palette" data-anchor="palette">
-        <span class="anchor-tick" aria-hidden="true"></span>
-        <span class="anchor-label">02 Palette</span>
-      </a>
-      <a class="anchor-item" href="#typography" data-anchor="typography">
-        <span class="anchor-tick" aria-hidden="true"></span>
-        <span class="anchor-label">03 Typography</span>
-      </a>
-      <a class="anchor-item" href="#marks" data-anchor="marks">
-        <span class="anchor-tick" aria-hidden="true"></span>
-        <span class="anchor-label">04 Marks</span>
-      </a>
-      <a class="anchor-item" href="#motion" data-anchor="motion">
-        <span class="anchor-tick" aria-hidden="true"></span>
-        <span class="anchor-label">05 Motion</span>
-      </a>
-      <a class="anchor-item" href="#components" data-anchor="components">
-        <span class="anchor-tick" aria-hidden="true"></span>
-        <span class="anchor-label">06 Components</span>
-      </a>
-      <a class="anchor-item" href="#ferrofluid" data-anchor="ferrofluid">
-        <span class="anchor-tick" aria-hidden="true"></span>
-        <span class="anchor-label">07 Ferrofluid</span>
-      </a>
-      <a class="anchor-item" href="#rules" data-anchor="rules">
-        <span class="anchor-tick" aria-hidden="true"></span>
-        <span class="anchor-label">08 Rules</span>
-      </a>
-    </nav>
-
-    <!-- Compact mobile chapter jump pill -->
-    <a class="mobile-pill" href="#surfaces" id="mobile-pill" aria-label="Jump to next section">
-      <span class="mobile-pill-dot" aria-hidden="true"></span>
-      <span id="mobile-pill-text">00 Overview</span>
-    </a>
-
-    <main class="page">
-      <!-- 00 · OVERVIEW -->
-      <section class="sec sec--hero" id="overview">
-        <p class="sec-kicker"><span class="idx">00</span> Canonical reference · updated 2026-12-28</p>
-        <h1 class="hero-title">AKN Design <em>System</em></h1>
-        <p class="hero-lead">
-          One shared DNA uniting <strong>AKN Personal</strong> and <strong>AKN Business</strong>:
-          signal orange accent, warm neutral paper and obsidian grounds, hairline structure,
-          and a single optical motion curve. <strong>Auracare</strong> stays strictly separate.
-        </p>
-
-        <div class="live-grid">
-          <a class="live-card" href="https://akn.me.uk" target="_blank" rel="noopener noreferrer">
-            <span class="live-meta">Personal · 900px</span>
-            <span class="live-domain">akn.me.uk <span class="arr">↗</span></span>
-            <span class="live-desc">Asymmetric masthead, Ferrofluid beside bio, 3-col Work ledger, Contact hover menu, centred signature, secret clock tray.</span>
-          </a>
-          <a class="live-card" href="https://akn.org.uk" target="_blank" rel="noopener noreferrer">
-            <span class="live-meta">Business · Full-bleed</span>
-            <span class="live-domain">akn.org.uk <span class="arr">↗</span></span>
-            <span class="live-desc">Colour-world takeovers, bare top-right AKN mark, zero eyebrow, horizontal footer rows, thin line-art monument.</span>
-          </a>
-          <a class="live-card" href="https://id.akn.me.uk" target="_blank" rel="noopener noreferrer">
-            <span class="live-meta">Identity · 900px</span>
-            <span class="live-domain">id.akn.me.uk <span class="arr">↗</span></span>
-            <span class="live-desc">Monochrome obsidian auth card with direct &ldquo;Sign in to &lt;App&gt;&rdquo; heading and zero boxed context pills.</span>
-          </a>
-          <a class="live-card" href="https://startpage.akn.me.uk" target="_blank" rel="noopener noreferrer">
-            <span class="live-meta">Deck &amp; E-Ink</span>
-            <span class="live-domain">startpage.akn.me.uk <span class="arr">↗</span></span>
-            <span class="live-desc">High-contrast command deck, TV mode, and pure matte white e-ink /display overlay.</span>
-          </a>
-          <a class="live-card" href="https://iris.akn.me.uk" target="_blank" rel="noopener noreferrer">
-            <span class="live-meta">Gallery</span>
-            <span class="live-domain">iris.akn.me.uk <span class="arr">↗</span></span>
-            <span class="live-desc">Zero-chrome photography archive with aspect-honest frames and lightbox navigation.</span>
-          </a>
-          <div class="live-card live-card--boundary">
-            <span class="live-meta">Entity Boundary</span>
-            <span class="live-domain">Auracare</span>
-            <span class="live-desc">Separate clinical/pharmacy company (<code>auracarehq/*</code>). Own brand system — zero shared tokens, logos, or copy.</span>
+    <!-- 2-Column Docs Shell -->
+    <div class="shell">
+      <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
+      <aside class="sidebar" id="sidebar" aria-label="Design system navigation">
+        <div class="sidebar-filter-wrap">
+          <div class="sidebar-filter-box">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.5-3.5" />
+            </svg>
+            <input
+              type="search"
+              id="sidebar-filter"
+              class="sidebar-filter"
+              placeholder="Filter components…"
+              aria-label="Filter navigation"
+              autocomplete="off"
+              spellcheck="false"
+            />
           </div>
         </div>
-      </section>
+        <nav id="sidebar-nav" class="sidebar-nav"></nav>
+      </aside>
 
-      <!-- 01 · SURFACES -->
-      <section class="sec" id="surfaces">
-        <div class="sec-head">
-          <p class="sec-kicker"><span class="idx">01</span> Surfaces</p>
-          <h2>Brand architecture &amp; shipped decisions.</h2>
-        </div>
+      <main class="doc-main" id="doc-main" tabindex="-1">
+        <article class="doc-article" id="doc-article"></article>
+        <nav class="doc-pager" id="doc-pager" aria-label="Pagination"></nav>
+        <footer class="doc-footer">
+          <div class="doc-footer-inner">
+            <span>AKN Design System · <code>design.playground.akn.me.uk</code></span>
+            <div class="doc-footer-links">
+              <a href="https://akn.me.uk" target="_blank" rel="noopener noreferrer">akn.me.uk</a>
+              <a href="https://akn.org.uk" target="_blank" rel="noopener noreferrer">akn.org.uk</a>
+              <a href="https://id.akn.me.uk" target="_blank" rel="noopener noreferrer">id.akn.me.uk</a>
+              <a href="https://startpage.akn.me.uk" target="_blank" rel="noopener noreferrer">startpage</a>
+            </div>
+          </div>
+        </footer>
+      </main>
+    </div>
 
-        <div class="table-wrap">
-          <table class="spec-table">
-            <thead>
-              <tr>
-                <th>Surface</th>
-                <th>Frame &amp; Header</th>
-                <th>Register &amp; Signature Detail</th>
-                <th>Ground / Accent</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>akn.me.uk</strong></td>
-                <td>900px unified frame; empty left on <code>/</code> (zero AKN logo); text-only <code>← Ahnaf Kabir</code> on subpages; borderless <code>⌘</code>, lock &amp; theme icons</td>
-                <td>Calm monograph + live Ferrofluid specimen + compact 4-across <code>4:3</code> contact sheet + 3-slot footer (<code>Contact</code> hover menu, <code>82px</code> centred signature, secret double-click clock tray)</td>
-                <td><code>#FAFAF7</code> / <code>#EA580C</code><br /><code>#0E0E0D</code> / <code>#FF5B12</code></td>
-              </tr>
-              <tr>
-                <td><strong>akn.org.uk</strong></td>
-                <td>Full-viewport takeovers; bare floating top-right 7-polygon AKN mark; left scroll-anchor ticks; mobile dot pill; zero hero eyebrow</td>
-                <td>Obsidian → studio charcoal → bone → signal orange chapters; horizontal footer link rows; lower-slung thin wireframe <code>AKN</code> monument; grid strobe loader</td>
-                <td><code>#0A0A09</code> / <code>#F2EDE4</code><br /><code>#FF5B12</code></td>
-              </tr>
-              <tr>
-                <td><strong>id.akn.me.uk</strong></td>
-                <td>900px portal shell, 400px sign-in card</td>
-                <td>Direct destination heading (<code>Sign in to Startpage</code>) + host subtitle; social icon row; aknPBX call-to-verify; zero floating context pill</td>
-                <td><code>#090910</code> / <code>#F2F2F7</code></td>
-              </tr>
-              <tr>
-                <td><strong>startpage.akn.me.uk</strong></td>
-                <td>Utility cockpit + TV mode + <code>/display</code> e-ink</td>
-                <td>Sharp 0px e-ink print rules, tabular monospace data, keyboard-scoped shortcuts</td>
-                <td><code>#F6F5F0</code> / <code>#FFFFFF</code><br /><code>#111111</code></td>
-              </tr>
-              <tr>
-                <td><strong>iris.akn.me.uk</strong></td>
-                <td>Full-bleed masonry roll</td>
-                <td>Uncropped aspect-honest thumbnails, keyboard-navigable lightbox</td>
-                <td>Darkroom neutral</td>
-              </tr>
-              <tr class="row-boundary">
-                <td><strong>Auracare</strong></td>
-                <td>Separate org (<code>auracarehq/*</code>)</td>
-                <td>Strictly separate clinical/pharmacy design system — never share tokens, logos, identifiers, or copy</td>
-                <td>Out of scope</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <!-- 02 · PALETTE -->
-      <section class="sec" id="palette">
-        <div class="sec-head">
-          <p class="sec-kicker"><span class="idx">02</span> Palette</p>
-          <h2>Click any swatch to copy its hex token.</h2>
-        </div>
-
-        <div id="palette-groups" class="palette-groups"></div>
-      </section>
-
-      <!-- 03 · TYPOGRAPHY -->
-      <section class="sec" id="typography">
-        <div class="sec-head">
-          <p class="sec-kicker"><span class="idx">03</span> Typography</p>
-          <h2>Three deliberate font pairings. Zero defaults.</h2>
-        </div>
-
-        <div class="type-playground">
-          <label class="type-play-label" for="specimen-input">Live specimen text</label>
+    <!-- Global Command Menu (⌘K) -->
+    <div class="cmdk-overlay" id="cmdk-overlay" hidden aria-hidden="true">
+      <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Search AKN Design System">
+        <div class="cmdk-input-row">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="M20 20l-3.5-3.5" />
+          </svg>
           <input
-            id="specimen-input"
-            class="type-play-input"
             type="text"
-            value="We build unusually sharp systems."
-            maxlength="80"
+            id="cmdk-input"
+            class="cmdk-input"
+            placeholder="Jump to component, foundation, or action…"
+            autocomplete="off"
+            spellcheck="false"
           />
+          <kbd class="kbd kbd--sm">Esc</kbd>
         </div>
-
-        <div class="type-grid">
-          <article class="type-card">
-            <div class="type-meta">
-              <span class="mono-tag">Personal · akn.me.uk</span>
-              <span class="mono-dim">Newsreader · IBM Plex Sans · IBM Plex Mono</span>
-            </div>
-            <p class="type-sample-personal" data-specimen>We build unusually sharp systems.</p>
-            <p class="type-body-sample">
-              Body copy sits in IBM Plex Sans at <code>15px / 1.64</code> with natural italics and
-              hairline-underlined links. Tabular mono marks years, frame IDs, and clock readouts.
-            </p>
-          </article>
-
-          <article class="type-card">
-            <div class="type-meta">
-              <span class="mono-tag">Business · akn.org.uk</span>
-              <span class="mono-dim">Instrument Serif · Bricolage Grotesque · IBM Plex Mono</span>
-            </div>
-            <p class="type-sample-business">
-              <span data-specimen-prefix>We build </span><em data-specimen-em>unusually sharp</em><span data-specimen-suffix> systems.</span>
-            </p>
-            <p class="type-body-sample type-body-bricolage">
-              One italic Instrument Serif phrase in <code>#FF5B12</code> inside crisp Bricolage Grotesque
-              or serif headlines. Uppercase mono tags carry <code>0.12–0.14em</code> tracking.
-            </p>
-          </article>
-
-          <article class="type-card type-card--eink">
-            <div class="type-meta">
-              <span class="mono-tag mono-tag--eink">E-Ink · /display</span>
-              <span class="mono-dim">JetBrains Mono · tabular-nums</span>
-            </div>
-            <p class="type-sample-eink" data-specimen>We build unusually sharp systems.</p>
-            <p class="type-eink-sub">16:04 UTC · 194/194 PASS · 0PX RADIUS · 1.5PX #111111 RULE</p>
-          </article>
-        </div>
-      </section>
-
-      <!-- 04 · MARKS & SIGNATURE -->
-      <section class="sec" id="marks">
-        <div class="sec-head">
-          <p class="sec-kicker"><span class="idx">04</span> Marks &amp; signature</p>
-          <h2>One 7-polygon mark (Business) &amp; one drawn signature (Personal).</h2>
-        </div>
-
-        <div class="mark-surface-bar">
-          <span class="mono-dim">Test surface behind mark:</span>
-          <div class="pill-group" role="group" aria-label="Mark test surface">
-            <button type="button" class="pill-btn is-active" data-mark-surface="obsidian">Obsidian</button>
-            <button type="button" class="pill-btn" data-mark-surface="bone">Bone</button>
-            <button type="button" class="pill-btn" data-mark-surface="orange">Signal Orange</button>
-          </div>
-          <button type="button" class="action-btn" id="replay-mark-btn">Replay stroke draw</button>
-        </div>
-
-        <div class="mark-grid" id="mark-grid" data-surface="obsidian">
-          <div class="mark-card">
-            <div class="mark-stage">
-              <svg class="mark-solid" viewBox="0 0 1848.34 792.34" aria-label="Solid corner AKN mark">
-                <use href="#akn-mark" />
-              </svg>
-            </div>
-            <div class="mark-caption">
-              <strong>Solid corner</strong>
-              <span class="mono-dim">akn.org.uk · 42–56px · adaptive surface colour</span>
-            </div>
-          </div>
-
-          <div class="mark-card">
-            <div class="mark-stage">
-              <svg class="mark-wire is-drawn" id="mark-wire-demo" viewBox="0 0 1848.34 792.34" aria-label="Wireframe loader AKN mark">
-                <polygon points="414 119.96 824.03 792.34 975.58 792.34 487.72 0 414 119.96" />
-                <polygon points="0 792.27 151.61 792.27 460.97 285.23 386.9 163.83 0 792.27" />
-                <polygon points="1149.09 0 997.53 0 774.68 365.45 849.38 486.76 910.74 387.11 1157.85 792.34 1310.07 792.34 985.65 265.44 1149.09 0" />
-                <polygon points="1216.38 537.54 1339.51 737.53 1339.51 343.87 1216.38 207.95 1216.38 537.54" />
-                <polygon points="1725.19 0 1725.19 448.42 1848.34 582.02 1848.34 0 1725.19 0" />
-                <polygon points="1216.38 0 1216.38 125.46 1806.52 792.27 1848.34 792.27 1848.34 665.65 1259.35 0 1216.38 0" />
-                <polygon points="485.77 531.51 200.12 531.51 200.12 652.72 559.68 652.72 485.77 531.51" />
-              </svg>
-            </div>
-            <div class="mark-caption">
-              <strong>Wireframe loader</strong>
-              <span class="mono-dim">stroke-dashoffset draw · ?intro=grid / pop / split</span>
-            </div>
-          </div>
-
-          <div class="mark-card mark-card--wide">
-            <div class="mark-stage mark-stage--monument">
-              <svg class="mark-monument" viewBox="0 0 1848.34 792.34" aria-label="Thin line-art footer monument">
-                <polygon points="414 119.96 824.03 792.34 975.58 792.34 487.72 0 414 119.96" />
-                <polygon points="0 792.27 151.61 792.27 460.97 285.23 386.9 163.83 0 792.27" />
-                <polygon points="1149.09 0 997.53 0 774.68 365.45 849.38 486.76 910.74 387.11 1157.85 792.34 1310.07 792.34 985.65 265.44 1149.09 0" />
-                <polygon points="1216.38 537.54 1339.51 737.53 1339.51 343.87 1216.38 207.95 1216.38 537.54" />
-                <polygon points="1725.19 0 1725.19 448.42 1848.34 582.02 1848.34 0 1725.19 0" />
-                <polygon points="1216.38 0 1216.38 125.46 1806.52 792.27 1848.34 792.27 1848.34 665.65 1259.35 0 1216.38 0" />
-                <polygon points="485.77 531.51 200.12 531.51 200.12 652.72 559.68 652.72 485.77 531.51" />
-              </svg>
-            </div>
-            <div class="mark-caption">
-              <strong>Footer monument (hover to tint)</strong>
-              <span class="mono-dim">1.15px non-scaling-stroke · lower-slung at floor · never mix-blend-mode: difference on orange</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="sig-row">
-          <div class="sig-card">
-            <div class="sig-stage" id="sig-footer-mount"></div>
-            <div class="mark-caption">
-              <strong>Personal footer signature (click to redraw)</strong>
-              <span class="mono-dim">akn.me.uk · 82px · strokeScale 1.55 · centred in footer only</span>
-            </div>
-          </div>
-          <div class="sig-card">
-            <div class="sig-stage" id="sig-full-mount"></div>
-            <div class="mark-caption">
-              <strong>Display signature (click to redraw)</strong>
-              <span class="mono-dim">148px · strokeScale 1.0 · letters / correspondence</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 05 · MOTION -->
-      <section class="sec" id="motion">
-        <div class="sec-head">
-          <p class="sec-kicker"><span class="idx">05</span> Motion</p>
-          <h2>One optical curve: <code>cubic-bezier(0.22, 1, 0.36, 1)</code>.</h2>
-        </div>
-
-        <div class="motion-grid">
-          <div class="motion-card">
-            <div class="motion-card-head">
-              <strong>Timing tiers</strong>
-              <span class="mono-dim">Zero bounce · zero ease-in</span>
-            </div>
-            <ul class="timing-list">
-              <li><span class="mono-dim">150–200ms</span><span>Hover colour, border ring, chevron slide</span></li>
-              <li><span class="mono-dim">220–280ms</span><span>Surface colour sync, popover reveal, underline draw</span></li>
-              <li><span class="mono-dim">320–360ms</span><span><code>aknFadeIn</code> entrance (6px rise, 55ms stagger) &amp; tray slide</span></li>
-              <li><span class="mono-dim">scale(0.96)</span><span>Active press feedback on tactile buttons &amp; keycaps</span></li>
-            </ul>
-            <button type="button" class="action-btn" id="replay-fade-btn">Replay aknFadeIn stagger</button>
-            <div class="fade-demo" id="fade-demo">
-              <div class="fade-block" style="--stagger: 0">01 Masthead</div>
-              <div class="fade-block" style="--stagger: 1">02 Work ledger</div>
-              <div class="fade-block" style="--stagger: 2">03 Letters</div>
-              <div class="fade-block" style="--stagger: 3">04 Photographs</div>
-            </div>
-          </div>
-
-          <div class="motion-card">
-            <div class="motion-card-head">
-              <strong>Grid strobe loader</strong>
-              <button type="button" class="action-btn" id="replay-grid-btn">Replay strobe</button>
-            </div>
-            <div class="mini-grid-stage" id="mini-grid-stage" aria-label="Wireframe grid strobe preview"></div>
-            <p class="motion-note">
-              Skippable on any input, skipped on repeat session visits and <code>prefers-reduced-motion</code>.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 06 · COMPONENTS -->
-      <section class="sec" id="components">
-        <div class="sec-head">
-          <p class="sec-kicker"><span class="idx">06</span> Components</p>
-          <h2>Live primitives shipped across the sites.</h2>
-        </div>
-
-        <div class="comp-grid">
-          <div class="comp-card">
-            <span class="mono-tag">NavLink · static flex chevron</span>
-            <div class="comp-demo-row">
-              <a class="demo-navlink" href="#components">
-                <span class="demo-nav-inner">
-                  <span>Work</span>
-                  <svg class="demo-chev" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
-                    <path d="M4.25 2.5L7.75 6L4.25 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-              </a>
-              <a class="demo-navlink" href="#components">
-                <span class="demo-nav-inner">
-                  <span>Letters</span>
-                  <svg class="demo-chev" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
-                    <path d="M4.25 2.5L7.75 6L4.25 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-              </a>
-              <a class="demo-navlink" href="#components">
-                <span class="demo-nav-inner">
-                  <span>Photographs</span>
-                  <svg class="demo-chev" width="11" height="11" viewBox="0 0 12 12" aria-hidden="true">
-                    <path d="M4.25 2.5L7.75 6L4.25 9.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                  </svg>
-                </span>
-              </a>
-            </div>
-            <p class="comp-note">Static flex flow prevents transformed-parent collisions like <code>Letter&gt;s</code>.</p>
-          </div>
-
-          <div class="comp-card">
-            <span class="mono-tag">Footer Contact · hover menu</span>
-            <div class="comp-demo-row">
-              <div class="contact-menu-wrap">
-                <a class="contact-trigger" href="https://akn.me.uk/contact" target="_blank" rel="noopener noreferrer">
-                  Contact
-                </a>
-                <div class="contact-menu" role="menu" aria-label="Social links">
-                  <div class="contact-menu-panel">
-                    <a class="contact-menu-item" href="https://github.com/akn101" target="_blank" rel="noopener noreferrer" role="menuitem">
-                      <span>GitHub</span><span class="ext-arr">↗</span>
-                    </a>
-                    <a class="contact-menu-item" href="https://www.linkedin.com/in/akn101/" target="_blank" rel="noopener noreferrer" role="menuitem">
-                      <span>LinkedIn</span><span class="ext-arr">↗</span>
-                    </a>
-                    <a class="contact-menu-item" href="https://www.instagram.com/ak._n7/" target="_blank" rel="noopener noreferrer" role="menuitem">
-                      <span>Instagram</span><span class="ext-arr">↗</span>
-                    </a>
-                    <div class="contact-menu-divider" aria-hidden="true"></div>
-                    <a class="contact-menu-item" href="https://akn.me.uk/contact" target="_blank" rel="noopener noreferrer" role="menuitem">
-                      <span>Contact page</span><span class="ext-arr">→</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-              <span class="mono-dim">Hover or focus &ldquo;Contact&rdquo; (stays clickable)</span>
-            </div>
-            <p class="comp-note">Uses a transparent <code>padding-bottom: 10px</code> bridge so moving up into the list never flickers.</p>
-          </div>
-
-          <div class="comp-card comp-card--wide">
-            <span class="mono-tag">Work ledger · 3-col hairline row</span>
-            <div class="demo-ledger">
-              <a class="demo-ledger-row" href="https://akn.org.uk" target="_blank" rel="noopener noreferrer">
-                <span class="demo-ledger-id">
-                  <strong>Slate</strong>
-                  <span class="mono-dim">Director · AKN Systems</span>
-                </span>
-                <span class="demo-ledger-scope">London, Manchester, US, HK, China &amp; Singapore</span>
-                <span class="demo-ledger-right">
-                  <span class="demo-ledger-arr" aria-hidden="true">→</span>
-                  <span class="mono-dim tnum">2026–</span>
-                </span>
-              </a>
-              <a class="demo-ledger-row" href="https://auracare.org.uk" target="_blank" rel="noopener noreferrer">
-                <span class="demo-ledger-id">
-                  <strong>Auracare</strong>
-                  <span class="mono-dim">CISO, founding team</span>
-                </span>
-                <span class="demo-ledger-scope">30 UK pharmacies</span>
-                <span class="demo-ledger-right">
-                  <span class="demo-ledger-arr" aria-hidden="true">→</span>
-                  <span class="mono-dim tnum">2023–</span>
-                </span>
-              </a>
-            </div>
-          </div>
-
-          <div class="comp-card">
-            <span class="mono-tag">Recessed ⌘ keycap · clock tray</span>
-            <div class="comp-demo-row">
-              <div class="embedded-socket">
-                <button type="button" class="embedded-cmd" id="demo-cmd-btn" aria-label="Test tactile keycap press">
-                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z" />
-                  </svg>
-                </button>
-              </div>
-              <div>
-                <div class="demo-key-title">Command</div>
-                <div class="mono-dim" id="demo-cmd-feedback">Press for tactile travel</div>
-              </div>
-            </div>
-            <p class="comp-note">Lives quietly inside the double-click footer clock tray with curated Listening &amp; Reading — zero hint inside the popover.</p>
-          </div>
-
-          <div class="comp-card">
-            <span class="mono-tag">AKN ID · direct destination heading</span>
-            <div class="id-demo-box">
-              <div class="id-demo-title">Sign in to Startpage</div>
-              <div class="id-demo-sub">Use your akn.id account to open startpage.akn.me.uk.</div>
-            </div>
-            <p class="comp-note">Replaced the redundant bordered &ldquo;Continue to Startpage&rdquo; context pill.</p>
-          </div>
-
-          <div class="comp-card comp-card--wide">
-            <span class="mono-tag">Clock tray shelf · curated allowlist &amp; live artwork</span>
-            <div class="shelf-demo">
-              <div class="shelf-slot">
-                <span class="shelf-label">Listening</span>
-                <div class="shelf-item">
-                  <span class="shelf-art" aria-hidden="true"><span class="shelf-disc"></span></span>
-                  <div class="shelf-meta">
-                    <span class="shelf-title">Rückenfigur</span>
-                    <span class="shelf-sub">Dardust · S.A.D. Storm and Drugs</span>
-                    <span class="mono-dim tnum shelf-time">APPROVED_ARTISTS + iTunes 300×300 art</span>
-                  </div>
-                </div>
-              </div>
-              <div class="shelf-slot">
-                <span class="shelf-label">Reading</span>
-                <div class="shelf-item">
-                  <span class="shelf-book" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                    </svg>
-                  </span>
-                  <div class="shelf-meta">
-                    <span class="shelf-title">Letters &amp; essays</span>
-                    <span class="shelf-sub">Goodreads RSS / Literal GraphQL / Open Library</span>
-                    <span class="mono-dim tnum shelf-time">Libby has no public personal API</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 07 · FERROFLUID -->
-      <section class="sec" id="ferrofluid">
-        <div class="sec-head">
-          <p class="sec-kicker"><span class="idx">07</span> Ferrofluid</p>
-          <h2>7-ball gradient pixel metaballs.</h2>
-        </div>
-
-        <div class="ferro-layout">
-          <div class="ferro-frame" id="ferro-frame">
-            <canvas id="ferro-canvas"></canvas>
-          </div>
-          <div class="ferro-controls">
-            <label class="ferro-control">
-              <span>Pixel size <strong class="tnum" id="val-px">7</strong></span>
-              <input type="range" id="ctrl-px" min="4" max="14" step="1" value="7" />
-            </label>
-            <label class="ferro-control">
-              <span>Ball count <strong class="tnum" id="val-count">7</strong></span>
-              <input type="range" id="ctrl-count" min="3" max="12" step="1" value="7" />
-            </label>
-            <label class="ferro-control">
-              <span>Speed <strong class="tnum" id="val-speed">1.15</strong></span>
-              <input type="range" id="ctrl-speed" min="0.2" max="2.6" step="0.05" value="1.15" />
-            </label>
-            <label class="ferro-control">
-              <span>Threshold <strong class="tnum" id="val-threshold">0.90</strong></span>
-              <input type="range" id="ctrl-threshold" min="0.5" max="1.6" step="0.05" value="0.9" />
-            </label>
-            <button type="button" class="action-btn" id="ferro-reset">Reset defaults</button>
-            <p class="ferro-note">
-              Move pointer across the canvas to attract drops. Pauses off-screen via
-              <code>IntersectionObserver</code>; renders a pre-warmed static frame under
-              <code>prefers-reduced-motion</code>.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- 08 · RULES & ANTI-SLOP -->
-      <section class="sec" id="rules">
-        <div class="sec-head">
-          <p class="sec-kicker"><span class="idx">08</span> Rules &amp; anti-slop</p>
-          <h2>Hard-won guardrails from shipping the sites.</h2>
-        </div>
-
-        <div class="rules-grid">
-          <div class="rules-col">
-            <h3 class="rules-head">Do</h3>
-            <ul class="rules-list">
-              <li>Keep copy concrete and buzzword-free (<em>&ldquo;We build unusually sharp systems.&rdquo;</em>).</li>
-              <li>Reserve media space up front (<code>aspect-ratio: 16 / 9</code> on letter feature images) and inject heading IDs/TOC during SSR to hold CLS at <code>0</code>.</li>
-              <li>Sample surface colour directly behind floating UI marks (<code>section[data-surface], footer[data-surface]</code>).</li>
-              <li>State geography naturally once: <em>London, Manchester, the US, Hong Kong, China, and Singapore</em>.</li>
-              <li>Give every interactive control clean <code>:hover</code> and <code>:focus-visible</code> states plus <code>0</code> overflow at <code>390×844</code>.</li>
-            </ul>
-          </div>
-          <div class="rules-col">
-            <h3 class="rules-head rules-head--avoid">Don&rsquo;t</h3>
-            <ul class="rules-list">
-              <li>No AI clichés: <em>&ldquo;AI operating system&rdquo;</em>, <em>&ldquo;Agentic&rdquo;</em>, <em>&ldquo;unleash&rdquo;</em>, pulsing eyebrow dots, or <em>&ldquo;Interactive field&rdquo;</em> badges.</li>
-              <li>No copying reference sites wholesale (no Paco italic opener / top blur / motto; no Fabian <code>Present</code> badges).</li>
-              <li>No AKN logo on <code>akn.me.uk</code>, no bordered <code>Continue to &lt;App&gt;</code> pill on <code>id.akn.me.uk</code>, no hint text inside the clock easter egg popover.</li>
-              <li>No <code>mix-blend-mode: difference</code> over <code>#FF5B12</code> (inverts to cyan <code>#00A4ED</code>).</li>
-              <li>No 4-cell proof strips, browser-chrome card screenshots, confidential client names, or Auracare cross-pollution.</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="footer">
-      <div class="footer-inner">
-        <span>AKN Design System · <code>design.playground.akn.me.uk</code></span>
-        <div class="footer-links">
-          <a href="https://akn.me.uk" target="_blank" rel="noopener noreferrer">akn.me.uk</a>
-          <a href="https://akn.org.uk" target="_blank" rel="noopener noreferrer">akn.org.uk</a>
-          <a href="https://id.akn.me.uk" target="_blank" rel="noopener noreferrer">id.akn.me.uk</a>
+        <div class="cmdk-list" id="cmdk-list" role="listbox"></div>
+        <div class="cmdk-foot">
+          <span><kbd class="kbd kbd--sm">↑↓</kbd> Navigate</span>
+          <span><kbd class="kbd kbd--sm">↵</kbd> Open</span>
+          <span><kbd class="kbd kbd--sm">Esc</kbd> Close</span>
         </div>
       </div>
-    </footer>
+    </div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <!-- Global Modal / Drawer Root -->
+    <div id="modal-root"></div>
+
+    <!-- Stacked Toast Viewport -->
+    <div class="toast-stack" id="toast-stack" aria-live="polite" aria-atomic="false"></div>
+
+    <script src="./foundations-catalog.js"></script>
+    <script src="./components-catalog.js"></script>
     <script src="./app.js"></script>
   </body>
 </html>

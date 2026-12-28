@@ -1,0 +1,214 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   AKN Design System — Canonical Tokens (v2)
+   Three registers: personal-light (default), personal-dark, business
+   Zero dependencies · Pure CSS custom properties
+   ══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Warm Stone Neutral Ramp */
+  --stone-50: #FAFAF7;
+  --stone-100: #F3F1EB;
+  --stone-150: #ECE9E1;
+  --stone-200: #E2DED3;
+  --stone-300: #CFCBC0;
+  --stone-400: #ABA69A;
+  --stone-500: #878278;
+  --stone-600: #666259;
+  --stone-700: #4A4741;
+  --stone-800: #2C2A26;
+  --stone-900: #161513;
+  --stone-950: #0A0A09;
+
+  /* Spacing Scale (4px base) */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+  --sp-16: 64px;
+  --sp-20: 80px;
+  --sp-24: 96px;
+
+  /* Border Radii */
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-pill: 999px;
+
+  /* Typography Stacks */
+  --mono-font: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Optical Motion Curve */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 220ms;
+  --dur-slow: 340ms;
+
+  /* Layout Dimensions */
+  --topbar-h: 56px;
+  --sidebar-w: 252px;
+  --content-max: 880px;
+  --z-sidebar: 70;
+  --z-topbar: 90;
+  --z-popover: 120;
+  --z-modal: 200;
+  --z-cmdk: 240;
+  --z-toast: 300;
+}
+
+/* ── Register 1: Personal Light (akn.me.uk) ── */
+:root,
+html[data-register="personal-light"] {
+  color-scheme: light;
+  --bg: #FAFAF7;
+  --backing: #FFFFFF;
+  --surface: #F3F1EB;
+  --surface-2: #EAE6DC;
+  --overlay: rgba(250, 250, 247, 0.90);
+  --backdrop: rgba(22, 21, 19, 0.36);
+
+  --ink: #161513;
+  --ink-2: #3D3A35;
+  --muted: #6E6A62;
+  --subtle: #9A958C;
+
+  --border: rgba(22, 21, 19, 0.11);
+  --border-strong: rgba(22, 21, 19, 0.22);
+  --border-focus: #EA580C;
+
+  --accent: #EA580C;
+  --accent-hover: #C2410C;
+  --accent-soft: rgba(234, 88, 12, 0.10);
+  --accent-ink: #FFFFFF;
+
+  --ok: #15803D;
+  --ok-soft: rgba(21, 128, 61, 0.10);
+  --warn: #B45309;
+  --warn-soft: rgba(180, 83, 9, 0.11);
+  --danger: #B91C1C;
+  --danger-soft: rgba(185, 28, 28, 0.10);
+  --info: #1D4ED8;
+  --info-soft: rgba(29, 78, 216, 0.09);
+
+  --hover-tint: rgba(22, 21, 19, 0.04);
+  --active-tint: rgba(22, 21, 19, 0.075);
+
+  --shadow-sm: 0 1px 2px rgba(22, 21, 19, 0.06);
+  --shadow-md: 0 8px 24px rgba(22, 21, 19, 0.08), 0 1px 3px rgba(22, 21, 19, 0.05);
+  --shadow-popover: 0 18px 44px rgba(22, 21, 19, 0.12), 0 2px 8px rgba(22, 21, 19, 0.05);
+
+  --socket-bg: #E4E1D8;
+  --socket-shadow: inset 0 2px 5px rgba(22, 21, 19, 0.20), inset 0 1px 2px rgba(22, 21, 19, 0.14), 0 1px 0 rgba(255, 255, 255, 0.85);
+  --keycap-bg: linear-gradient(180deg, #FFFFFF 0%, #F4F2EC 100%);
+  --keycap-shadow: 0 3px 8px rgba(22, 21, 19, 0.14), 0 1px 2px rgba(22, 21, 19, 0.10), inset 0 1px 0.5px rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(22, 21, 19, 0.08);
+  --keycap-shadow-active: 0 1px 2px rgba(22, 21, 19, 0.12), inset 0 2px 4px rgba(22, 21, 19, 0.12);
+
+  --display-font: "Newsreader", Georgia, serif;
+  --sans-font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* ── Register 2: Personal Dark (akn.me.uk) ── */
+html[data-register="personal-dark"] {
+  color-scheme: dark;
+  --bg: #0E0E0D;
+  --backing: #161513;
+  --surface: #1D1C19;
+  --surface-2: #272521;
+  --overlay: rgba(14, 14, 13, 0.90);
+  --backdrop: rgba(0, 0, 0, 0.62);
+
+  --ink: #ECEAE3;
+  --ink-2: #CFCBC2;
+  --muted: #8E8980;
+  --subtle: #66625A;
+
+  --border: rgba(236, 234, 227, 0.10);
+  --border-strong: rgba(236, 234, 227, 0.22);
+  --border-focus: #FF5B12;
+
+  --accent: #FF5B12;
+  --accent-hover: #FF7133;
+  --accent-soft: rgba(255, 91, 18, 0.14);
+  --accent-ink: #1A0A02;
+
+  --ok: #4ADE80;
+  --ok-soft: rgba(74, 222, 128, 0.13);
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --info: #60A5FA;
+  --info-soft: rgba(96, 165, 250, 0.14);
+
+  --hover-tint: rgba(236, 234, 227, 0.05);
+  --active-tint: rgba(236, 234, 227, 0.09);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.40);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.48), 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-popover: 0 22px 54px rgba(0, 0, 0, 0.60), 0 2px 10px rgba(0, 0, 0, 0.35);
+
+  --socket-bg: #040403;
+  --socket-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.90), inset 0 1px 2px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 255, 255, 0.07);
+  --keycap-bg: linear-gradient(180deg, #272522 0%, #1B1A18 100%);
+  --keycap-shadow: 0 4px 10px rgba(0, 0, 0, 0.65), 0 1px 2px rgba(0, 0, 0, 0.50), inset 0 1px 0.5px rgba(255, 255, 255, 0.13), inset 0 -1px 0 rgba(0, 0, 0, 0.45);
+  --keycap-shadow-active: 0 1px 2px rgba(0, 0, 0, 0.60), inset 0 2px 5px rgba(0, 0, 0, 0.55);
+
+  --display-font: "Newsreader", Georgia, serif;
+  --sans-font: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* ── Register 3: Business (akn.org.uk) ── */
+html[data-register="business"] {
+  color-scheme: dark;
+  --bg: #0A0A09;
+  --backing: #11100E;
+  --surface: #151411;
+  --surface-2: #1E1D19;
+  --overlay: rgba(10, 10, 9, 0.92);
+  --backdrop: rgba(0, 0, 0, 0.68);
+
+  --ink: #F2EDE4;
+  --ink-2: #D4CEC2;
+  --muted: #A69F92;
+  --subtle: #787266;
+
+  --border: rgba(242, 237, 228, 0.14);
+  --border-strong: rgba(242, 237, 228, 0.28);
+  --border-focus: #FF5B12;
+
+  --accent: #FF5B12;
+  --accent-hover: #FF7133;
+  --accent-soft: rgba(255, 91, 18, 0.16);
+  --accent-ink: #1A0A02;
+
+  --ok: #4ADE80;
+  --ok-soft: rgba(74, 222, 128, 0.13);
+  --warn: #FBBF24;
+  --warn-soft: rgba(251, 191, 36, 0.14);
+  --danger: #F87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+  --info: #93C5FD;
+  --info-soft: rgba(147, 197, 253, 0.14);
+
+  --hover-tint: rgba(242, 237, 228, 0.055);
+  --active-tint: rgba(242, 237, 228, 0.10);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.46);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.56), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-popover: 0 22px 54px rgba(0, 0, 0, 0.66), 0 2px 10px rgba(0, 0, 0, 0.4);
+
+  --socket-bg: #030302;
+  --socket-shadow: inset 0 3px 7px rgba(0, 0, 0, 0.90), 0 1px 0 rgba(242, 237, 228, 0.07);
+  --keycap-bg: linear-gradient(180deg, #211F1B 0%, #151411 100%);
+  --keycap-shadow: 0 4px 10px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(242, 237, 228, 0.12);
+  --keycap-shadow-active: 0 1px 2px rgba(0, 0, 0, 0.65), inset 0 2px 5px rgba(0, 0, 0, 0.55);
+
+  --display-font: "Instrument Serif", Georgia, serif;
+  --sans-font: "Bricolage Grotesque", "IBM Plex Sans", -apple-system, sans-serif;
+}
