@@ -70,6 +70,13 @@
     ["bell", '<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 7h18s-3 0-3-7"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>'],
     ["info", '<circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/>'],
     ["alert", '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>'],
+    ["play", '<polygon points="7 5 19 12 7 19 7 5"/>'],
+    ["pause", '<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>'],
+    ["arrow-up", '<path d="M12 19V5M6 11l6-6 6 6"/>'],
+    ["arrow-down", '<path d="M12 5v14M6 13l6 6 6-6"/>'],
+    ["archive", '<rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4"/>'],
+    ["undo", '<path d="M4 9h10a5 5 0 0 1 0 10h-2"/><path d="M8 5L4 9l4 4"/>'],
+    ["grip", '<circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/>'],
   ];
 
   var ICON_MAP = {};
@@ -80,6 +87,304 @@
     var cls = "ico" + (extraClass ? " " + extraClass : "");
     return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" class="' + cls + '" aria-hidden="true">' + path + "</svg>";
   };
+
+  /* ── Shared Physical Motion Helpers (reused by catalog components) ── */
+  var AKN_MOTION = (function () {
+    var EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
+    function reduced() {
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    }
+
+    function morphHtml(iconA, iconB, size, alt) {
+      var sz = size || 14;
+      return (
+        '<span class="icon-morph' + (alt ? " is-alt" : "") + '" style="width:' + sz + "px;height:" + sz + 'px" aria-hidden="true">' +
+        '<span class="icon-morph-a">' + window.aknIcon(iconA, sz) + "</span>" +
+        '<span class="icon-morph-b">' + window.aknIcon(iconB, sz) + "</span>" +
+        "</span>"
+      );
+    }
+
+    function bindSlidingTabs(container, opts) {
+      if (!container) return function () {};
+      opts = opts || {};
+      var selector = opts.buttonSelector || ".tab-line-btn, .tab-pill-btn";
+      var buttons = Array.prototype.slice.call(container.querySelectorAll(selector));
+      if (!buttons.length) return function () {};
+      var isPill = container.classList.contains("tabs-pill");
+      container.classList.add("has-slider");
+      var slider = container.querySelector(".tab-slider");
+      if (!slider) {
+        slider = document.createElement("span");
+        slider.className = "tab-slider";
+        slider.setAttribute("aria-hidden", "true");
+        container.insertBefore(slider, container.firstChild);
+      }
+
+      var activeIdx = buttons.findIndex(function (b) { return b.classList.contains("is-active"); });
+      if (activeIdx < 0) activeIdx = 0;
+
+      function position(animate) {
+        var btn = buttons[activeIdx];
+        if (!btn) return;
+        if (!animate || reduced()) slider.classList.remove("is-ready");
+        slider.style.width = btn.offsetWidth + "px";
+        if (isPill) {
+          slider.style.height = btn.offsetHeight + "px";
+          slider.style.transform = "translate3d(" + btn.offsetLeft + "px, " + btn.offsetTop + "px, 0)";
+        } else {
+          slider.style.transform = "translate3d(" + btn.offsetLeft + "px, 0, 0)";
+        }
+        if (!animate || reduced()) {
+          slider.getBoundingClientRect();
+          if (!reduced()) slider.classList.add("is-ready");
+          else slider.style.opacity = "1";
+        }
+      }
+
+      var rafId = requestAnimationFrame(function () { position(false); });
+      var ro = null;
+      if (window.ResizeObserver) {
+        ro = new ResizeObserver(function () { position(false); });
+        ro.observe(container);
+        buttons.forEach(function (b) { ro.observe(b); });
+      }
+      var onResize = function () { position(false); };
+      window.addEventListener("resize", onResize);
+
+      var handlers = buttons.map(function (btn, idx) {
+        var fn = function () {
+          if (idx === activeIdx && !opts.allowReselect) return;
+          var prev = activeIdx;
+          var dir = idx > prev ? 1 : idx < prev ? -1 : 0;
+          activeIdx = idx;
+          buttons.forEach(function (b, i) {
+            var on = i === idx;
+            b.classList.toggle("is-active", on);
+            b.setAttribute("aria-selected", String(on));
+          });
+          position(!reduced());
+          if (opts.onChange) opts.onChange(btn, idx, dir, prev);
+        };
+        btn.addEventListener("click", fn);
+        return fn;
+      });
+
+      var cleanup = function () {
+        cancelAnimationFrame(rafId);
+        if (ro) ro.disconnect();
+        window.removeEventListener("resize", onResize);
+        buttons.forEach(function (btn, i) { btn.removeEventListener("click", handlers[i]); });
+      };
+      if (opts.ctx && opts.ctx.onCleanup) opts.ctx.onCleanup(cleanup);
+      return cleanup;
+    }
+
+    function slidePanel(panelEl, dir, updateFn) {
+      if (!panelEl) return;
+      if (typeof updateFn === "function") updateFn();
+      if (reduced() || !panelEl.animate || !dir) return;
+      if (panelEl.__aknSlideAnim) {
+        try { panelEl.__aknSlideAnim.cancel(); } catch (e) {}
+      }
+      panelEl.__aknSlideAnim = panelEl.animate(
+        [
+          { opacity: 0, transform: "translate3d(" + (dir * 20) + "px, 0, 0)" },
+          { opacity: 1, transform: "translate3d(0, 0, 0)" },
+        ],
+        { duration: 240, easing: EASE, fill: "none" }
+      );
+    }
+
+    function bindMagnetic(el, ctx, maxOffset) {
+      if (!el) return function () {};
+      var max = typeof maxOffset === "number" ? maxOffset : 6;
+      var fine = !!(window.matchMedia && window.matchMedia("(pointer: fine)").matches);
+      if (!fine || reduced()) return function () {};
+
+      function onMove(e) {
+        if (reduced()) return;
+        var r = el.getBoundingClientRect();
+        var cx = r.left + r.width / 2;
+        var cy = r.top + r.height / 2;
+        var nx = Math.max(-1, Math.min(1, (e.clientX - cx) / Math.max(1, r.width * 0.75)));
+        var ny = Math.max(-1, Math.min(1, (e.clientY - cy) / Math.max(1, r.height * 0.9)));
+        el.classList.add("is-tracking");
+        el.style.transform = "translate3d(" + (nx * max).toFixed(2) + "px, " + (ny * max).toFixed(2) + "px, 0)";
+      }
+      function onLeave() {
+        el.classList.remove("is-tracking");
+        el.style.transform = "translate3d(0, 0, 0)";
+      }
+      el.addEventListener("pointermove", onMove);
+      el.addEventListener("pointerleave", onLeave);
+      el.addEventListener("pointercancel", onLeave);
+      var cleanup = function () {
+        el.removeEventListener("pointermove", onMove);
+        el.removeEventListener("pointerleave", onLeave);
+        el.removeEventListener("pointercancel", onLeave);
+      };
+      if (ctx && ctx.onCleanup) ctx.onCleanup(cleanup);
+      return cleanup;
+    }
+
+    function bindSpotlight(el, ctx) {
+      if (!el) return function () {};
+      function onMove(e) {
+        if (reduced()) return;
+        var r = el.getBoundingClientRect();
+        el.style.setProperty("--spot-x", (e.clientX - r.left).toFixed(1) + "px");
+        el.style.setProperty("--spot-y", (e.clientY - r.top).toFixed(1) + "px");
+        el.classList.add("is-lit");
+      }
+      function onLeave() { el.classList.remove("is-lit"); }
+      el.addEventListener("pointermove", onMove);
+      el.addEventListener("pointerenter", onMove);
+      el.addEventListener("pointerleave", onLeave);
+      var cleanup = function () {
+        el.removeEventListener("pointermove", onMove);
+        el.removeEventListener("pointerenter", onMove);
+        el.removeEventListener("pointerleave", onLeave);
+      };
+      if (ctx && ctx.onCleanup) ctx.onCleanup(cleanup);
+      return cleanup;
+    }
+
+    function flipChildren(parent, selector, mutateFn, opts) {
+      if (!parent) return;
+      opts = opts || {};
+      var keyAttr = opts.keyAttr || "data-row-key";
+      var firstRects = new Map();
+      Array.prototype.slice.call(parent.querySelectorAll(selector)).forEach(function (el) {
+        var key = el.getAttribute(keyAttr) || el;
+        firstRects.set(key, el.getBoundingClientRect());
+      });
+      mutateFn();
+      if (reduced()) return;
+      Array.prototype.slice.call(parent.querySelectorAll(selector)).forEach(function (el) {
+        var key = el.getAttribute(keyAttr) || el;
+        var first = firstRects.get(key);
+        if (!first || !el.animate) return;
+        var last = el.getBoundingClientRect();
+        var dx = first.left - last.left;
+        var dy = first.top - last.top;
+        if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+        if (el.__aknFlipAnim) {
+          try { el.__aknFlipAnim.cancel(); } catch (e) {}
+        }
+        el.__aknFlipAnim = el.animate(
+          [
+            { transform: "translate3d(" + dx.toFixed(1) + "px, " + dy.toFixed(1) + "px, 0)" },
+            { transform: "translate3d(0, 0, 0)" },
+          ],
+          { duration: opts.duration || 280, easing: EASE }
+        );
+      });
+    }
+
+    function bindExpandingButton(btn, opts, ctx) {
+      if (!btn) return function () {};
+      opts = opts || {};
+      var idleLabel = opts.idleLabel || "Save changes";
+      var busyLabel = opts.busyLabel || "Saving…";
+      var doneLabel = opts.doneLabel || "Saved";
+      var busyMs = opts.busyMs || 950;
+      var doneMs = opts.doneMs || 1400;
+      var state = "idle";
+      var timers = [];
+
+      function renderInner(html) {
+        var inner = btn.querySelector(".btn-expand-inner");
+        if (!inner) {
+          inner = document.createElement("span");
+          inner.className = "btn-expand-inner";
+          btn.innerHTML = "";
+          btn.appendChild(inner);
+        }
+        inner.innerHTML = html;
+        return inner;
+      }
+
+      function measureNaturalWidth(html) {
+        var probe = btn.cloneNode(false);
+        probe.removeAttribute("id");
+        probe.style.position = "fixed";
+        probe.style.left = "-9999px";
+        probe.style.top = "-9999px";
+        probe.style.width = "auto";
+        probe.style.visibility = "hidden";
+        probe.style.pointerEvents = "none";
+        var inner = document.createElement("span");
+        inner.className = "btn-expand-inner";
+        inner.innerHTML = html;
+        probe.appendChild(inner);
+        document.body.appendChild(probe);
+        var w = Math.ceil(probe.getBoundingClientRect().width) + 2;
+        probe.remove();
+        return w;
+      }
+
+      function setState(next, html) {
+        state = next;
+        btn.setAttribute("data-state", next);
+        btn.disabled = next === "busy";
+        if (reduced()) {
+          btn.style.width = "";
+          renderInner(html);
+          return;
+        }
+        var currentW = Math.ceil(btn.getBoundingClientRect().width);
+        var targetW = measureNaturalWidth(html);
+        var inner = btn.querySelector(".btn-expand-inner");
+        btn.style.width = currentW + "px";
+        if (inner) inner.classList.add("is-swapping");
+        timers.push(setTimeout(function () {
+          var el = renderInner(html);
+          el.classList.add("is-swapping");
+          btn.style.width = targetW + "px";
+          el.getBoundingClientRect();
+          el.classList.remove("is-swapping");
+        }, 90));
+      }
+
+      renderInner(idleLabel);
+      btn.setAttribute("data-state", "idle");
+
+      function onClick() {
+        if (state !== "idle") return;
+        setState("busy", '<span class="spinner spinner--sm"></span><span>' + busyLabel + "</span>");
+        timers.push(setTimeout(function () {
+          setState("saved", window.aknIcon("check", 13) + "<span>" + doneLabel + "</span>");
+          if (opts.onSaved) opts.onSaved();
+          timers.push(setTimeout(function () {
+            setState("idle", "<span>" + idleLabel + "</span>");
+          }, doneMs));
+        }, busyMs));
+      }
+      btn.addEventListener("click", onClick);
+
+      var cleanup = function () {
+        timers.forEach(clearTimeout);
+        timers = [];
+        btn.removeEventListener("click", onClick);
+      };
+      if (ctx && ctx.onCleanup) ctx.onCleanup(cleanup);
+      return cleanup;
+    }
+
+    return {
+      EASE: EASE,
+      reduced: reduced,
+      morphHtml: morphHtml,
+      bindSlidingTabs: bindSlidingTabs,
+      slidePanel: slidePanel,
+      bindMagnetic: bindMagnetic,
+      bindSpotlight: bindSpotlight,
+      flipChildren: flipChildren,
+      bindExpandingButton: bindExpandingButton,
+    };
+  })();
+  window.AKN_MOTION = AKN_MOTION;
 
   function proportionBarHtml() {
     var reg = document.documentElement.getAttribute("data-register") || "business";
@@ -763,7 +1068,12 @@
           '<div style="display:flex;justify-content:space-between;align-items:center"><strong>Grid strobe loader</strong><button type="button" class="btn btn--secondary btn--sm" id="replay-grid-btn">Replay</button></div>' +
           '<div class="mini-grid-stage" id="mini-grid-stage"></div>' +
           '<p class="mono-dim" style="margin:0">Skipped on repeat visits and reduced-motion settings.</p>' +
-          "</div></div>";
+          "</div></div>" +
+          '<section class="doc-section" id="micro-interactions-lab">' +
+          '<h2 class="doc-h2">13 Micro-Interactions</h2>' +
+          '<p class="doc-p">Same design. Same layout. Motion that feels physical instead of cheap.</p>' +
+          '<div class="mi-grid" id="mi-grid"></div>' +
+          "</section>";
 
         var fadeDemo = ctx.mount.querySelector("#fade-demo");
         ctx.mount.querySelector("#replay-fade-btn").addEventListener("click", function () {
@@ -793,6 +1103,726 @@
             timers.push(setTimeout(function () { item.el.classList.remove("is-on"); }, 520 + item.row * 80 + Math.random() * 170));
           });
         });
+
+        /* ── 13 Micro-Interactions Lab Cards ── */
+        var miSpecs = [
+          {
+            num: "01",
+            title: "Button press",
+            desc: "Cheap opacity dim vs tactile press with shadow compression.",
+            stretch: true,
+            body:
+              '<div class="mi-press-pair">' +
+              '<div class="mi-press-cell"><span class="mi-press-label">Cheap</span><button type="button" class="mi-press-btn--cheap">Deploy release</button></div>' +
+              '<div class="mi-press-cell"><span class="mi-press-label">Tactile</span><button type="button" class="mi-press-btn--tactile">Deploy release</button></div>' +
+              "</div>",
+            code:
+              ".btn-tactile {\n" +
+              "  box-shadow: 0 3px 0 rgba(0,0,0,.24), 0 6px 14px rgba(0,0,0,.16);\n" +
+              "  transition: transform 140ms cubic-bezier(0.22,1,0.36,1),\n" +
+              "              box-shadow 140ms cubic-bezier(0.22,1,0.36,1);\n" +
+              "}\n" +
+              ".btn-tactile:active {\n" +
+              "  transform: scale(0.96) translateY(2px);\n" +
+              "  box-shadow: 0 1px 0 rgba(0,0,0,.28), 0 2px 4px rgba(0,0,0,.14);\n" +
+              "}",
+          },
+          {
+            num: "02",
+            title: "Tab indicator",
+            desc: "Shared indicator measured via offsetLeft/Width and GPU-translated.",
+            body:
+              '<div class="tabs-pill" role="tablist" id="mi-tab-pill">' +
+              '<button type="button" class="tab-pill-btn is-active" role="tab" aria-selected="true">Obsidian</button>' +
+              '<button type="button" class="tab-pill-btn" role="tab" aria-selected="false">Bone</button>' +
+              '<button type="button" class="tab-pill-btn" role="tab" aria-selected="false">Signal</button>' +
+              "</div>" +
+              '<div class="tabs-line" role="tablist" id="mi-tab-line" style="max-width:260px;justify-content:center">' +
+              '<button type="button" class="tab-line-btn is-active" role="tab" aria-selected="true">Overview</button>' +
+              '<button type="button" class="tab-line-btn" role="tab" aria-selected="false">Tokens</button>' +
+              '<button type="button" class="tab-line-btn" role="tab" aria-selected="false">Motion</button>' +
+              "</div>",
+            code:
+              "slider.style.width = active.offsetWidth + 'px';\n" +
+              "slider.style.transform = 'translate3d(' + active.offsetLeft + 'px, 0, 0)';\n" +
+              "/* CSS */ transition: transform 260ms var(--ease), width 260ms var(--ease);",
+          },
+          {
+            num: "03",
+            title: "Number counter",
+            desc: "KPI tween driven by requestAnimationFrame with tabular numerals.",
+            body:
+              '<div class="tabs-pill" role="tablist" id="mi-kpi-mode">' +
+              '<button type="button" class="tab-pill-btn is-active" role="tab" aria-selected="true" data-kpi="gbp">Revenue</button>' +
+              '<button type="button" class="tab-pill-btn" role="tab" aria-selected="false" data-kpi="pct">Uptime</button>' +
+              '<button type="button" class="tab-pill-btn" role="tab" aria-selected="false" data-kpi="cnt">Requests</button>' +
+              "</div>" +
+              '<div class="mi-kpi-val" id="mi-kpi-val">£128,450</div>' +
+              '<div class="mi-row">' +
+              '<button type="button" class="btn btn--secondary btn--xs" id="mi-kpi-plus">+10%</button>' +
+              '<button type="button" class="btn btn--secondary btn--xs" id="mi-kpi-rand">Randomise</button>' +
+              '<button type="button" class="btn btn--ghost btn--xs" id="mi-kpi-reset">Reset</button>' +
+              "</div>",
+            code:
+              "const p = Math.min(1, (now - start) / 420);\n" +
+              "const eased = 1 - Math.pow(1 - p, 3);\n" +
+              "el.textContent = format(from + (to - from) * eased);\n" +
+              "/* CSS */ font-variant-numeric: tabular-nums;",
+          },
+          {
+            num: "04",
+            title: "Expanding cards",
+            desc: "Hairline stack using grid-template-rows: 0fr to 1fr with opacity fade.",
+            stretch: true,
+            body:
+              '<div class="mi-exp-list" id="mi-exp-list">' +
+              '<div class="mi-exp-item is-open"><button type="button" class="mi-exp-trigger" aria-expanded="true"><span>Optical curve tokens</span><span class="mi-exp-chev">' + window.aknIcon("chevron-down", 13) + '</span></button><div class="mi-exp-panel"><div class="mi-exp-inner"><div class="mi-exp-body">All interactive panels share cubic-bezier(0.22, 1, 0.36, 1) with zero spring overshoot.</div></div></div></div>' +
+              '<div class="mi-exp-item"><button type="button" class="mi-exp-trigger" aria-expanded="false"><span>Zero layout jump</span><span class="mi-exp-chev">' + window.aknIcon("chevron-down", 13) + '</span></button><div class="mi-exp-panel"><div class="mi-exp-inner"><div class="mi-exp-body">CSS grid row interpolation animates intrinsic height smoothly without hardcoding max-height.</div></div></div></div>' +
+              '<div class="mi-exp-item"><button type="button" class="mi-exp-trigger" aria-expanded="false"><span>Reduced motion support</span><span class="mi-exp-chev">' + window.aknIcon("chevron-down", 13) + '</span></button><div class="mi-exp-panel"><div class="mi-exp-inner"><div class="mi-exp-body">Under prefers-reduced-motion: reduce, panels toggle cleanly without sliding lag.</div></div></div></div>' +
+              "</div>",
+            code:
+              ".panel { display: grid; grid-template-rows: 0fr;\n" +
+              "  transition: grid-template-rows 240ms var(--ease); }\n" +
+              ".item.is-open .panel { grid-template-rows: 1fr; }\n" +
+              ".panel > div { overflow: hidden; min-height: 0; }",
+          },
+          {
+            num: "05",
+            title: "Magnetic buttons",
+            desc: "Tracks fine pointer within a 6px radius and eases back to origin.",
+            body:
+              '<div class="mi-magnet-halo">' +
+              '<button type="button" class="btn btn--accent btn-magnetic" id="mi-magnet-btn">Deploy release</button>' +
+              "</div>" +
+              '<span class="mono-dim" id="mi-magnet-note">Hover slowly around the button</span>',
+            code:
+              "const dx = clamp((e.clientX - cx) / (w * 0.75), -1, 1) * 6;\n" +
+              "const dy = clamp((e.clientY - cy) / (h * 0.9), -1, 1) * 6;\n" +
+              "btn.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;\n" +
+              "btn.onpointerleave = () => btn.style.transform = '';",
+          },
+          {
+            num: "06",
+            title: "Mouse spotlight",
+            desc: "Radial spotlight illuminates border and surface ground on pointer move.",
+            stretch: true,
+            body:
+              '<div class="mi-spot-card" id="mi-spot-card">' +
+              '<div class="mi-spot-content">' +
+              '<span class="mono-tag">Obsidian Surface</span>' +
+              '<div class="mi-spot-title">Directional hairline glow</div>' +
+              '<div class="mi-spot-meta">Move pointer across this surface to steer --spot-x and --spot-y.</div>' +
+              "</div></div>",
+            code:
+              "el.style.setProperty('--spot-x', (e.clientX - r.left) + 'px');\n" +
+              "el.style.setProperty('--spot-y', (e.clientY - r.top) + 'px');\n" +
+              "/* CSS */ background: radial-gradient(220px circle at var(--spot-x) var(--spot-y), var(--accent-soft), transparent 68%);",
+          },
+          {
+            num: "07",
+            title: "Icon morphing",
+            desc: "Cross-morphs two layered SVGs with scale and rotation, zero shift.",
+            body:
+              '<div class="mi-row">' +
+              '<button type="button" class="mi-morph-btn" data-morph="copy">' + AKN_MOTION.morphHtml("copy", "check", 14) + '<span class="mi-morph-lbl">Copy</span></button>' +
+              '<button type="button" class="mi-morph-btn" data-morph="menu">' + AKN_MOTION.morphHtml("menu", "close", 14) + '<span class="mi-morph-lbl">Menu</span></button>' +
+              '<button type="button" class="mi-morph-btn" data-morph="play">' + AKN_MOTION.morphHtml("play", "pause", 14) + '<span class="mi-morph-lbl">Play</span></button>' +
+              "</div>",
+            code:
+              ".icon-morph > span { grid-area: 1 / 1; transition: opacity 200ms var(--ease), transform 220ms var(--ease); }\n" +
+              ".icon-morph .b { opacity: 0; transform: scale(0.6) rotate(-25deg); }\n" +
+              ".icon-morph.is-alt .b { opacity: 1; transform: scale(1) rotate(0); }",
+          },
+          {
+            num: "08",
+            title: "Expanding buttons",
+            desc: "Measured width morph through idle, loading spinner, and saved check.",
+            body:
+              '<button type="button" class="btn btn--primary btn-expand" id="mi-expand-btn">Save changes</button>' +
+              '<span class="mono-dim">Click to cycle Save, Saving, and Saved states</span>',
+            code:
+              "btn.style.width = currentWidth + 'px';\n" +
+              "swapLabel(nextHtml);\n" +
+              "btn.style.width = nextMeasuredWidth + 'px';",
+          },
+          {
+            num: "09",
+            title: "Slide direction",
+            desc: "Panel enters from the right when advancing and left when going back.",
+            stretch: true,
+            body:
+              '<div style="display:flex;flex-direction:column;align-items:center;gap:12px">' +
+              '<div class="tabs-pill" role="tablist" id="mi-dir-tabs">' +
+              '<button type="button" class="tab-pill-btn is-active" role="tab" aria-selected="true">01 Brief</button>' +
+              '<button type="button" class="tab-pill-btn" role="tab" aria-selected="false">02 Build</button>' +
+              '<button type="button" class="tab-pill-btn" role="tab" aria-selected="false">03 Verify</button>' +
+              "</div>" +
+              '<div class="slide-viewport"><div class="mi-slide-card" id="mi-dir-panel">' +
+              '<div class="mi-slide-step">Step 01 of 03</div>' +
+              '<div class="mi-slide-heading">Define the surface</div>' +
+              '<p class="mi-slide-text">Set ground, ink contrast, and hairline hierarchy before adding accent colour.</p>' +
+              "</div></div></div>",
+            code:
+              "const dir = nextIdx > prevIdx ? 1 : -1;\n" +
+              "panel.animate([\n" +
+              "  { opacity: 0, transform: `translate3d(${dir * 20}px, 0, 0)` },\n" +
+              "  { opacity: 1, transform: 'translate3d(0, 0, 0)' }\n" +
+              "], { duration: 240, easing: 'cubic-bezier(0.22,1,0.36,1)' });",
+          },
+          {
+            num: "10",
+            title: "Animated sorting",
+            desc: "True FLIP reordering: measure, mutate DOM, invert translateY, settle.",
+            stretch: true,
+            body:
+              '<div class="mi-row" style="justify-content:flex-start">' +
+              '<button type="button" class="btn btn--secondary btn--xs" data-mi-sort="name">Name</button>' +
+              '<button type="button" class="btn btn--secondary btn--xs" data-mi-sort="latency">Latency</button>' +
+              '<button type="button" class="btn btn--secondary btn--xs" data-mi-sort="score">Score</button>' +
+              "</div>" +
+              '<div class="mi-sort-list" id="mi-sort-list"></div>',
+            code:
+              "const first = new Map(rows.map(el => [el.dataset.rowKey, el.getBoundingClientRect()]));\n" +
+              "reorderDom();\n" +
+              "rows.forEach(el => {\n" +
+              "  const dy = first.get(el.dataset.rowKey).top - el.getBoundingClientRect().top;\n" +
+              "  el.animate([{ transform: `translate3d(0,${dy}px,0)` }, { transform: 'none' }], { duration: 280 });\n" +
+              "});",
+          },
+          {
+            num: "11",
+            title: "Drag and drop",
+            desc: "Pointer drag with lifted shadow, FLIP sibling displacement, and buttons.",
+            stretch: true,
+            body: '<div class="mi-dnd-list" id="mi-dnd-list"></div>',
+            code:
+              "item.style.transform = `translate3d(0, ${pointerY - startY}px, 0)`;\n" +
+              "if (crossedSiblingMidpoint) flipReorder(parent, item, target);\n" +
+              "/* Also supports Alt+ArrowUp / Alt+ArrowDown keyboard sorting */",
+          },
+          {
+            num: "12",
+            title: "Interruptible animations",
+            desc: "Critically-damped motion retargets mid-flight from current position.",
+            stretch: true,
+            body:
+              '<div class="mi-int-track" id="mi-int-track" role="button" tabindex="0" aria-label="Toggle sliding thumb">' +
+              '<div class="mi-int-thumb" id="mi-int-thumb">0%</div>' +
+              "</div>" +
+              '<div class="mi-row" style="justify-content:space-between">' +
+              '<div class="mi-row">' +
+              '<button type="button" class="btn btn--secondary btn--xs" id="mi-int-toggle">Toggle</button>' +
+              '<button type="button" class="btn btn--accent btn--xs" id="mi-int-rapid">Rapid flip</button>' +
+              "</div>" +
+              '<span class="mi-int-readout" id="mi-int-readout">pos 0% · vel 0</span>' +
+              "</div>",
+            code:
+              "const force = (target - pos) * stiffness;\n" +
+              "vel = (vel + force * dt) * Math.exp(-damping * dt);\n" +
+              "pos += vel * dt;\n" +
+              "thumb.style.transform = `translate3d(${pos * maxX}px, 0, 0)`;",
+          },
+          {
+            num: "13",
+            title: "Animated undo",
+            desc: "Row collapse spawns a pause-on-hover countdown bar with instant undo.",
+            stretch: true,
+            body:
+              '<div class="mi-undo-list" id="mi-undo-list"></div>' +
+              '<div class="mi-undo-empty" id="mi-undo-empty" hidden><span>All items archived.</span><button type="button" class="btn btn--secondary btn--xs" id="mi-undo-restore-all">Restore all</button></div>' +
+              '<div class="mi-undo-bar" id="mi-undo-bar" hidden>' +
+              '<span id="mi-undo-msg">Item archived</span>' +
+              '<button type="button" class="toast-action" id="mi-undo-btn">Undo</button>' +
+              '<span class="mi-undo-progress" id="mi-undo-progress"></span>' +
+              "</div>",
+            code:
+              ".row { display: grid; grid-template-rows: 1fr;\n" +
+              "  transition: grid-template-rows 240ms var(--ease), opacity 200ms var(--ease); }\n" +
+              ".row.is-collapsed { grid-template-rows: 0fr; opacity: 0; }\n" +
+              "/* Countdown hairline pauses on pointerenter and focusin */",
+          },
+        ];
+
+        var miGrid = ctx.mount.querySelector("#mi-grid");
+        miGrid.innerHTML = miSpecs.map(function (m) {
+          return (
+            '<article class="mi-card">' +
+            '<div class="mi-card-head">' +
+            '<div class="mi-head-left">' +
+            '<span class="mi-num">' + m.num + "</span>" +
+            '<div class="mi-title-wrap"><h3 class="mi-title">' + m.title + '</h3><p class="mi-desc">' + m.desc + "</p></div>" +
+            "</div>" +
+            '<div class="mi-head-actions">' +
+            '<button type="button" class="btn btn--xs btn--ghost" data-mi-toggle="' + m.num + '">Show code</button>' +
+            '<button type="button" class="btn btn--xs btn--secondary" data-mi-copy="' + m.num + '">Copy</button>' +
+            "</div></div>" +
+            '<div class="mi-stage' + (m.stretch ? " mi-stage--stretch" : "") + '">' + m.body + "</div>" +
+            '<div class="mi-code-wrap" id="mi-code-' + m.num + '" hidden><pre><code>' + ctx.escHtml(m.code) + "</code></pre></div>" +
+            "</article>"
+          );
+        }).join("");
+
+        var miCodeMap = {};
+        miSpecs.forEach(function (m) { miCodeMap[m.num] = m.code; });
+        miGrid.querySelectorAll("[data-mi-toggle]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var num = btn.getAttribute("data-mi-toggle");
+            var wrap = miGrid.querySelector("#mi-code-" + num);
+            if (!wrap) return;
+            var nextHidden = !wrap.hidden;
+            wrap.hidden = nextHidden;
+            btn.textContent = nextHidden ? "Show code" : "Hide code";
+          });
+        });
+        miGrid.querySelectorAll("[data-mi-copy]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var num = btn.getAttribute("data-mi-copy");
+            if (miCodeMap[num]) ctx.copyText(miCodeMap[num], "Copied " + num + " snippet");
+          });
+        });
+
+        /* Wire 02: Tab indicator */
+        AKN_MOTION.bindSlidingTabs(ctx.mount.querySelector("#mi-tab-pill"), { ctx: ctx });
+        AKN_MOTION.bindSlidingTabs(ctx.mount.querySelector("#mi-tab-line"), { ctx: ctx });
+
+        /* Wire 03: Number counter */
+        var kpiModes = {
+          gbp: { base: 128450, min: 42000, max: 390000, fmt: function (v) { return "£" + Math.round(v).toLocaleString("en-GB"); } },
+          pct: { base: 99.94, min: 96.2, max: 99.99, fmt: function (v) { return v.toFixed(2) + "%"; } },
+          cnt: { base: 4210, min: 800, max: 18500, fmt: function (v) { return Math.round(v).toLocaleString("en-GB"); } },
+        };
+        var kpiKey = "gbp";
+        var kpiVal = kpiModes.gbp.base;
+        var kpiRaf = 0;
+        var kpiEl = ctx.mount.querySelector("#mi-kpi-val");
+        function animateKpi(toVal) {
+          cancelAnimationFrame(kpiRaf);
+          var from = kpiVal;
+          var cfg = kpiModes[kpiKey];
+          if (AKN_MOTION.reduced()) {
+            kpiVal = toVal;
+            kpiEl.textContent = cfg.fmt(kpiVal);
+            return;
+          }
+          var start = performance.now();
+          var dur = 420;
+          function step(now) {
+            var p = Math.min(1, (now - start) / dur);
+            var eased = 1 - Math.pow(1 - p, 3);
+            var cur = from + (toVal - from) * eased;
+            kpiEl.textContent = cfg.fmt(cur);
+            if (p < 1) {
+              kpiRaf = requestAnimationFrame(step);
+            } else {
+              kpiVal = toVal;
+              kpiEl.textContent = cfg.fmt(kpiVal);
+            }
+          }
+          kpiRaf = requestAnimationFrame(step);
+        }
+        AKN_MOTION.bindSlidingTabs(ctx.mount.querySelector("#mi-kpi-mode"), {
+          ctx: ctx,
+          onChange: function (btn) {
+            kpiKey = btn.getAttribute("data-kpi");
+            kpiVal = kpiModes[kpiKey].base;
+            kpiEl.textContent = kpiModes[kpiKey].fmt(kpiVal);
+          },
+        });
+        ctx.mount.querySelector("#mi-kpi-plus").addEventListener("click", function () {
+          var cfg = kpiModes[kpiKey];
+          var next = kpiKey === "pct" ? Math.min(99.99, kpiVal + 0.03) : kpiVal * 1.1;
+          animateKpi(Math.min(cfg.max, next));
+        });
+        ctx.mount.querySelector("#mi-kpi-rand").addEventListener("click", function () {
+          var cfg = kpiModes[kpiKey];
+          animateKpi(cfg.min + Math.random() * (cfg.max - cfg.min));
+        });
+        ctx.mount.querySelector("#mi-kpi-reset").addEventListener("click", function () {
+          animateKpi(kpiModes[kpiKey].base);
+        });
+        ctx.onCleanup(function () { cancelAnimationFrame(kpiRaf); });
+
+        /* Wire 04: Expanding cards */
+        ctx.mount.querySelectorAll("#mi-exp-list .mi-exp-trigger").forEach(function (tr) {
+          tr.addEventListener("click", function () {
+            var item = tr.closest(".mi-exp-item");
+            var open = !item.classList.contains("is-open");
+            item.classList.toggle("is-open", open);
+            tr.setAttribute("aria-expanded", String(open));
+          });
+        });
+
+        /* Wire 05: Magnetic button */
+        var magBtn = ctx.mount.querySelector("#mi-magnet-btn");
+        AKN_MOTION.bindMagnetic(magBtn, ctx, 6);
+        if (!window.matchMedia || !window.matchMedia("(pointer: fine)").matches) {
+          var mn = ctx.mount.querySelector("#mi-magnet-note");
+          if (mn) mn.textContent = "Fine-pointer effect disabled on touch screens";
+        }
+        magBtn.addEventListener("click", function () { ctx.showToast("Release deployed", "ok"); });
+
+        /* Wire 06: Mouse spotlight */
+        AKN_MOTION.bindSpotlight(ctx.mount.querySelector("#mi-spot-card"), ctx);
+
+        /* Wire 07: Icon morphing */
+        var morphLabels = { copy: ["Copy", "Copied"], menu: ["Menu", "Close"], play: ["Play", "Pause"] };
+        ctx.mount.querySelectorAll("[data-morph]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var k = btn.getAttribute("data-morph");
+            var m = btn.querySelector(".icon-morph");
+            var lbl = btn.querySelector(".mi-morph-lbl");
+            var alt = !m.classList.contains("is-alt");
+            m.classList.toggle("is-alt", alt);
+            btn.classList.toggle("is-active", alt);
+            if (lbl && morphLabels[k]) lbl.textContent = morphLabels[k][alt ? 1 : 0];
+          });
+        });
+
+        /* Wire 08: Expanding button */
+        AKN_MOTION.bindExpandingButton(ctx.mount.querySelector("#mi-expand-btn"), {
+          idleLabel: "Save changes",
+          busyLabel: "Saving…",
+          doneLabel: "Saved",
+        }, ctx);
+
+        /* Wire 09: Slide direction */
+        var dirSteps = [
+          { step: "Step 01 of 03", h: "Define the surface", t: "Set ground, ink contrast, and hairline hierarchy before adding accent colour." },
+          { step: "Step 02 of 03", h: "Wire the motion", t: "Share one optical deceleration curve so tabs, drawers, and buttons feel related." },
+          { step: "Step 03 of 03", h: "Verify every state", t: "Check empty, loading, error, phone width, and reduced-motion views live." },
+        ];
+        var dirPanel = ctx.mount.querySelector("#mi-dir-panel");
+        AKN_MOTION.bindSlidingTabs(ctx.mount.querySelector("#mi-dir-tabs"), {
+          ctx: ctx,
+          onChange: function (_btn, idx, dir) {
+            AKN_MOTION.slidePanel(dirPanel, dir, function () {
+              var s = dirSteps[idx];
+              dirPanel.innerHTML =
+                '<div class="mi-slide-step">' + s.step + "</div>" +
+                '<div class="mi-slide-heading">' + s.h + "</div>" +
+                '<p class="mi-slide-text">' + s.t + "</p>";
+            });
+          },
+        });
+
+        /* Wire 10: Animated sorting (FLIP) */
+        var sortRows = [
+          { key: "edge", name: "Edge CDN", latency: 18, score: 99 },
+          { key: "api", name: "API Gateway", latency: 71, score: 94 },
+          { key: "media", name: "Media Store", latency: 134, score: 88 },
+          { key: "search", name: "Search Index", latency: 46, score: 97 },
+        ];
+        var sortField = "name";
+        var sortDir = 1;
+        var sortList = ctx.mount.querySelector("#mi-sort-list");
+        function renderSortList() {
+          var sorted = sortRows.slice().sort(function (a, b) {
+            if (a[sortField] < b[sortField]) return -1 * sortDir;
+            if (a[sortField] > b[sortField]) return 1 * sortDir;
+            return 0;
+          });
+          if (!sortList.children.length) {
+            sortList.innerHTML = sorted.map(function (r) {
+              return '<div class="mi-sort-row" data-row-key="' + r.key + '"><span class="mi-sort-name">' + r.name + '</span><span class="mi-sort-metric">' + r.latency + ' ms</span><span class="mi-sort-metric">' + r.score + "</span></div>";
+            }).join("");
+            return;
+          }
+          AKN_MOTION.flipChildren(sortList, ".mi-sort-row", function () {
+            sorted.forEach(function (r) {
+              var node = sortList.querySelector('[data-row-key="' + r.key + '"]');
+              if (node) sortList.appendChild(node);
+            });
+          });
+        }
+        renderSortList();
+        ctx.mount.querySelectorAll("[data-mi-sort]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var f = btn.getAttribute("data-mi-sort");
+            if (sortField === f) sortDir *= -1;
+            else { sortField = f; sortDir = f === "score" ? -1 : 1; }
+            renderSortList();
+          });
+        });
+
+        /* Wire 11: Drag and drop + keyboard/button reorder */
+        var dndItems = [
+          { id: "tok", label: "Audit colour tokens" },
+          { id: "mot", label: "Tune optical easing" },
+          { id: "a11y", label: "Check reduced motion" },
+          { id: "rel", label: "Deploy release" },
+        ];
+        var dndList = ctx.mount.querySelector("#mi-dnd-list");
+        dndList.innerHTML = dndItems.map(function (it, i) {
+          return (
+            '<div class="mi-dnd-item" data-row-key="' + it.id + '" tabindex="0">' +
+            '<div class="mi-dnd-left"><span class="mi-dnd-grip">' + window.aknIcon("grip", 13) + '</span><span class="mi-dnd-idx">0' + (i + 1) + '</span><span>' + it.label + "</span></div>" +
+            '<div class="mi-dnd-btns">' +
+            '<button type="button" class="icon-btn" style="width:24px;height:24px" data-dnd-move="-1" aria-label="Move up">' + window.aknIcon("arrow-up", 12) + "</button>" +
+            '<button type="button" class="icon-btn" style="width:24px;height:24px" data-dnd-move="1" aria-label="Move down">' + window.aknIcon("arrow-down", 12) + "</button>" +
+            "</div></div>"
+          );
+        }).join("");
+
+        function updateDndIndices() {
+          Array.prototype.slice.call(dndList.querySelectorAll(".mi-dnd-item")).forEach(function (el, idx) {
+            var numEl = el.querySelector(".mi-dnd-idx");
+            if (numEl) numEl.textContent = "0" + (idx + 1);
+          });
+        }
+        function moveDndItem(el, delta) {
+          var siblings = Array.prototype.slice.call(dndList.children);
+          var idx = siblings.indexOf(el);
+          var nextIdx = idx + delta;
+          if (idx < 0 || nextIdx < 0 || nextIdx >= siblings.length) return;
+          AKN_MOTION.flipChildren(dndList, ".mi-dnd-item", function () {
+            if (delta < 0) dndList.insertBefore(el, siblings[nextIdx]);
+            else dndList.insertBefore(el, siblings[nextIdx].nextSibling);
+            updateDndIndices();
+          });
+        }
+
+        var dragState = null;
+        function endDrag() {
+          if (!dragState) return;
+          var item = dragState.el;
+          item.classList.remove("is-dragging");
+          item.style.transform = "";
+          if (dragState.pointerId !== undefined && item.releasePointerCapture) {
+            try { item.releasePointerCapture(dragState.pointerId); } catch (e) {}
+          }
+          dragState = null;
+        }
+        function onDndMove(e) {
+          if (!dragState) return;
+          var dy = e.clientY - dragState.startY;
+          dragState.el.style.transform = "translate3d(0, " + dy.toFixed(1) + "px, 0)";
+          var siblings = Array.prototype.slice.call(dndList.children).filter(function (x) { return x !== dragState.el; });
+          for (var i = 0; i < siblings.length; i++) {
+            var sib = siblings[i];
+            var sr = sib.getBoundingClientRect();
+            var mid = sr.top + sr.height / 2;
+            var curIdx = Array.prototype.indexOf.call(dndList.children, dragState.el);
+            var sibIdx = Array.prototype.indexOf.call(dndList.children, sib);
+            if (e.clientY > mid && curIdx < sibIdx) {
+              var prevTop = dragState.el.getBoundingClientRect().top;
+              AKN_MOTION.flipChildren(dndList, ".mi-dnd-item:not(.is-dragging)", function () {
+                dndList.insertBefore(dragState.el, sib.nextSibling);
+                updateDndIndices();
+              });
+              dragState.startY += dragState.el.getBoundingClientRect().top - prevTop;
+              dragState.el.style.transform = "translate3d(0, " + (e.clientY - dragState.startY).toFixed(1) + "px, 0)";
+              break;
+            }
+            if (e.clientY < mid && curIdx > sibIdx) {
+              var prevTopUp = dragState.el.getBoundingClientRect().top;
+              AKN_MOTION.flipChildren(dndList, ".mi-dnd-item:not(.is-dragging)", function () {
+                dndList.insertBefore(dragState.el, sib);
+                updateDndIndices();
+              });
+              dragState.startY += dragState.el.getBoundingClientRect().top - prevTopUp;
+              dragState.el.style.transform = "translate3d(0, " + (e.clientY - dragState.startY).toFixed(1) + "px, 0)";
+              break;
+            }
+          }
+        }
+        window.addEventListener("pointermove", onDndMove);
+        window.addEventListener("pointerup", endDrag);
+        window.addEventListener("pointercancel", endDrag);
+        ctx.onCleanup(function () {
+          window.removeEventListener("pointermove", onDndMove);
+          window.removeEventListener("pointerup", endDrag);
+          window.removeEventListener("pointercancel", endDrag);
+        });
+
+        dndList.querySelectorAll(".mi-dnd-item").forEach(function (el) {
+          el.addEventListener("pointerdown", function (e) {
+            if (e.target.closest("button")) return;
+            dragState = { el: el, startY: e.clientY, pointerId: e.pointerId };
+            el.classList.add("is-dragging");
+            if (el.setPointerCapture) {
+              try { el.setPointerCapture(e.pointerId); } catch (err) {}
+            }
+          });
+          el.addEventListener("keydown", function (e) {
+            if (e.altKey && e.key === "ArrowUp") { e.preventDefault(); moveDndItem(el, -1); }
+            else if (e.altKey && e.key === "ArrowDown") { e.preventDefault(); moveDndItem(el, 1); }
+          });
+          el.querySelectorAll("[data-dnd-move]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              moveDndItem(el, parseInt(btn.getAttribute("data-dnd-move"), 10));
+            });
+          });
+        });
+
+        /* Wire 12: Interruptible animations (critically-damped spring) */
+        var intTrack = ctx.mount.querySelector("#mi-int-track");
+        var intThumb = ctx.mount.querySelector("#mi-int-thumb");
+        var intReadout = ctx.mount.querySelector("#mi-int-readout");
+        var intPos = 0, intVel = 0, intTarget = 0, intRaf = 0, intLastTs = 0;
+        var intFlipTimers = [];
+        function intMaxX() {
+          return Math.max(0, intTrack.clientWidth - intThumb.offsetWidth - 10);
+        }
+        function drawInt() {
+          var max = intMaxX();
+          intThumb.style.transform = "translate3d(" + (intPos * max).toFixed(2) + "px, 0, 0)";
+          var pct = Math.round(intPos * 100);
+          intThumb.textContent = pct + "%";
+          intReadout.textContent = "pos " + pct + "% · vel " + Math.round(intVel * 100);
+        }
+        function stepInt(ts) {
+          if (!intLastTs) intLastTs = ts;
+          var dt = Math.min(0.05, (ts - intLastTs) / 1000);
+          intLastTs = ts;
+          var stiffness = 220;
+          var damping = 28;
+          var force = (intTarget - intPos) * stiffness;
+          intVel = (intVel + force * dt) * Math.exp(-damping * dt);
+          intPos += intVel * dt;
+          if (Math.abs(intTarget - intPos) < 0.002 && Math.abs(intVel) < 0.002) {
+            intPos = intTarget;
+            intVel = 0;
+            intRaf = 0;
+            intLastTs = 0;
+            drawInt();
+            return;
+          }
+          drawInt();
+          intRaf = requestAnimationFrame(stepInt);
+        }
+        function setIntTarget(val) {
+          intTarget = val;
+          if (AKN_MOTION.reduced()) {
+            cancelAnimationFrame(intRaf);
+            intRaf = 0;
+            intPos = val;
+            intVel = 0;
+            drawInt();
+            return;
+          }
+          if (!intRaf) {
+            intLastTs = 0;
+            intRaf = requestAnimationFrame(stepInt);
+          }
+        }
+        function toggleInt() { setIntTarget(intTarget < 0.5 ? 1 : 0); }
+        intTrack.addEventListener("click", toggleInt);
+        intTrack.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleInt(); }
+        });
+        ctx.mount.querySelector("#mi-int-toggle").addEventListener("click", toggleInt);
+        ctx.mount.querySelector("#mi-int-rapid").addEventListener("click", function () {
+          intFlipTimers.forEach(clearTimeout);
+          intFlipTimers = [];
+          [0, 170, 340, 520].forEach(function (ms) {
+            intFlipTimers.push(setTimeout(toggleInt, ms));
+          });
+        });
+        var onIntResize = function () { drawInt(); };
+        window.addEventListener("resize", onIntResize);
+        drawInt();
+        ctx.onCleanup(function () {
+          cancelAnimationFrame(intRaf);
+          intFlipTimers.forEach(clearTimeout);
+          window.removeEventListener("resize", onIntResize);
+        });
+
+        /* Wire 13: Animated undo with pause-on-hover countdown */
+        var undoSeed = [
+          { id: "l1", title: "Letter 014 — Warm stone" },
+          { id: "l2", title: "Token audit — v2.4" },
+          { id: "l3", title: "Release notes — Build 88" },
+        ];
+        var undoList = ctx.mount.querySelector("#mi-undo-list");
+        var undoBar = ctx.mount.querySelector("#mi-undo-bar");
+        var undoMsg = ctx.mount.querySelector("#mi-undo-msg");
+        var undoProg = ctx.mount.querySelector("#mi-undo-progress");
+        var undoEmpty = ctx.mount.querySelector("#mi-undo-empty");
+        var undoDuration = 4000;
+        var undoRemaining = 0;
+        var undoPaused = false;
+        var undoRaf = 0;
+        var undoLastTs = 0;
+        var lastArchived = null;
+
+        undoList.innerHTML = undoSeed.map(function (it) {
+          return (
+            '<div class="mi-undo-item" data-undo-id="' + it.id + '">' +
+            '<div class="mi-undo-inner"><div class="mi-undo-row">' +
+            "<span>" + it.title + "</span>" +
+            '<button type="button" class="btn btn--xs btn--ghost" data-archive="' + it.id + '">' + window.aknIcon("archive", 12) + " Archive</button>" +
+            "</div></div></div>"
+          );
+        }).join("");
+
+        function checkUndoEmpty() {
+          var remaining = undoList.querySelectorAll(".mi-undo-item:not(.is-collapsed)").length;
+          undoEmpty.hidden = remaining > 0;
+        }
+        function stopUndoTimer() {
+          cancelAnimationFrame(undoRaf);
+          undoRaf = 0;
+          undoLastTs = 0;
+        }
+        function hideUndoBar() {
+          stopUndoTimer();
+          undoBar.hidden = true;
+          lastArchived = null;
+        }
+        function tickUndo(ts) {
+          if (!undoLastTs) undoLastTs = ts;
+          var dt = ts - undoLastTs;
+          undoLastTs = ts;
+          if (!undoPaused) {
+            undoRemaining = Math.max(0, undoRemaining - dt);
+            undoProg.style.transform = "scaleX(" + (undoRemaining / undoDuration).toFixed(4) + ")";
+          }
+          if (undoRemaining <= 0) {
+            hideUndoBar();
+            return;
+          }
+          undoRaf = requestAnimationFrame(tickUndo);
+        }
+        function startUndoTimer(itemEl, title) {
+          stopUndoTimer();
+          lastArchived = { el: itemEl, title: title };
+          undoMsg.textContent = "Archived: " + title;
+          undoRemaining = undoDuration;
+          undoProg.style.transform = "scaleX(1)";
+          undoBar.hidden = false;
+          undoLastTs = 0;
+          undoRaf = requestAnimationFrame(tickUndo);
+        }
+        undoBar.addEventListener("pointerenter", function () { undoPaused = true; });
+        undoBar.addEventListener("pointerleave", function () { undoPaused = false; });
+        undoBar.addEventListener("focusin", function () { undoPaused = true; });
+        undoBar.addEventListener("focusout", function () { undoPaused = false; });
+
+        undoList.querySelectorAll("[data-archive]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-archive");
+            var row = undoList.querySelector('[data-undo-id="' + id + '"]');
+            var item = undoSeed.find(function (x) { return x.id === id; });
+            if (!row || !item) return;
+            row.classList.add("is-collapsed");
+            checkUndoEmpty();
+            startUndoTimer(row, item.title);
+          });
+        });
+        ctx.mount.querySelector("#mi-undo-btn").addEventListener("click", function () {
+          if (!lastArchived) return;
+          lastArchived.el.classList.remove("is-collapsed");
+          hideUndoBar();
+          checkUndoEmpty();
+        });
+        ctx.mount.querySelector("#mi-undo-restore-all").addEventListener("click", function () {
+          undoList.querySelectorAll(".mi-undo-item").forEach(function (row) {
+            row.classList.remove("is-collapsed");
+          });
+          hideUndoBar();
+          checkUndoEmpty();
+        });
+        ctx.onCleanup(stopUndoTimer);
 
         ctx.onCleanup(function () { timers.forEach(clearTimeout); });
       },

@@ -241,6 +241,15 @@
               '<button type="button" class="btn btn--primary btn--pill">Pill action</button>' +
               '<div class="btn-group"><button type="button" class="btn btn--secondary">Save draft</button><button type="button" class="btn btn--secondary" aria-label="More options">' + ic("chevron-down", 13) + "</button></div>",
             code: '<button class="btn btn--accent">Accent</button>\n<div class="btn-group"><button class="btn btn--secondary">Save draft</button><button class="btn btn--secondary" aria-label="More options"><!-- chevron-down SVG --></button></div>',
+          }) +
+          ctx.demoCard({
+            title: "Magnetic & expanding state buttons",
+            desc: "Fine-pointer magnetic tracking (max 6px) and measured width morph through Save, Saving, and Saved states.",
+            body:
+              '<button type="button" class="btn btn--accent btn-magnetic" id="btn-magnetic-demo">Deploy release</button>' +
+              '<button type="button" class="btn btn--primary btn-expand" id="btn-expand-demo">Save changes</button>',
+            stageClass: "demo-stage--center",
+            code: '<button type="button" class="btn btn--accent btn-magnetic">Deploy release</button>\n<button type="button" class="btn btn--primary btn-expand">Save changes</button>',
           });
         var live = ctx.mount.querySelector("#btn-live");
         var vSel = ctx.mount.querySelector("#btn-var");
@@ -264,6 +273,17 @@
         }
         [vSel, sSel, lChk, dChk].forEach(function (el) { el.addEventListener("change", sync); });
         live.addEventListener("click", function () { ctx.showToast("Action triggered (" + vSel.value + ")", "ok"); });
+        var magDemo = ctx.mount.querySelector("#btn-magnetic-demo");
+        var expDemo = ctx.mount.querySelector("#btn-expand-demo");
+        if (window.AKN_MOTION) {
+          window.AKN_MOTION.bindMagnetic(magDemo, ctx, 6);
+          window.AKN_MOTION.bindExpandingButton(expDemo, {
+            idleLabel: "Save changes",
+            busyLabel: "Saving…",
+            doneLabel: "Saved",
+          }, ctx);
+        }
+        if (magDemo) magDemo.addEventListener("click", function () { ctx.showToast("Release deployed", "ok"); });
       },
     },
 
@@ -557,28 +577,50 @@
       summary: "Zero-layout-shift inline text copy (reserves fixed width so neighbours never jump) and icon copy button.",
       preview: '<div style="display:flex;align-items:center;gap:8px;font-size:11px"><span class="mono">hello@akn.me.uk</span><span class="icon-btn icon-btn--bordered" style="width:24px;height:24px">' + COPY_ICON + "</span></div>",
       render: function (ctx) {
+        var copyIconHtml = window.AKN_MOTION ? window.AKN_MOTION.morphHtml("copy", "check", 14) : COPY_ICON;
+        var timers = [];
         ctx.mount.innerHTML =
           ctx.header("Components · Actions", "Copy Button", this.summary, this.usedOn) +
           ctx.demoCard({
             title: "Zero-CLS inline email copy & icon button",
+            desc: "Icons cross-morph between copy and check states with zero layout shift.",
             body:
-              '<button type="button" class="btn btn--ghost mono" id="copy-email" style="min-width:168px;justify-content:flex-start">hello@akn.me.uk</button>' +
-              '<button type="button" class="icon-btn icon-btn--bordered" id="copy-icon-btn" aria-label="Copy token">' + COPY_ICON + "</button>",
-            code: '<button class="btn btn--ghost mono" style="min-width:168px">hello@akn.me.uk</button>',
+              '<button type="button" class="btn btn--ghost mono" id="copy-email" style="min-width:176px;justify-content:flex-start">' + copyIconHtml + '<span id="copy-email-lbl">hello@akn.me.uk</span></button>' +
+              '<button type="button" class="icon-btn icon-btn--bordered" id="copy-icon-btn" aria-label="Copy token">' + copyIconHtml + "</button>",
+            code: '<button class="icon-btn icon-btn--bordered" aria-label="Copy token">\n  <span class="icon-morph">\n    <span class="icon-morph-a"><!-- copy SVG --></span>\n    <span class="icon-morph-b"><!-- check SVG --></span>\n  </span>\n</button>',
           });
         var ce = ctx.mount.querySelector("#copy-email");
+        var ceLbl = ctx.mount.querySelector("#copy-email-lbl");
+        var ceMorph = ce.querySelector(".icon-morph");
+        var ceTimer = 0;
         ce.addEventListener("click", function () {
           ctx.copyText("hello@akn.me.uk", "Copied email");
-          ce.innerHTML = CHECK_ICON + " Copied";
-          setTimeout(function () { ce.textContent = "hello@akn.me.uk"; }, 1200);
+          clearTimeout(ceTimer);
+          if (ceMorph) ceMorph.classList.add("is-alt");
+          ce.style.color = "var(--ok)";
+          ceLbl.textContent = "Copied";
+          ceTimer = setTimeout(function () {
+            if (ceMorph) ceMorph.classList.remove("is-alt");
+            ce.style.color = "";
+            ceLbl.textContent = "hello@akn.me.uk";
+          }, 1200);
+          timers.push(ceTimer);
         });
         var ci = ctx.mount.querySelector("#copy-icon-btn");
+        var ciMorph = ci.querySelector(".icon-morph");
+        var ciTimer = 0;
         ci.addEventListener("click", function () {
           ctx.copyText("cubic-bezier(0.22, 1, 0.36, 1)", "Copied easing curve");
-          ci.innerHTML = CHECK_ICON;
+          clearTimeout(ciTimer);
+          if (ciMorph) ciMorph.classList.add("is-alt");
           ci.style.color = "var(--ok)";
-          setTimeout(function () { ci.innerHTML = COPY_ICON; ci.style.color = ""; }, 1200);
+          ciTimer = setTimeout(function () {
+            if (ciMorph) ciMorph.classList.remove("is-alt");
+            ci.style.color = "";
+          }, 1200);
+          timers.push(ciTimer);
         });
+        ctx.onCleanup(function () { timers.forEach(clearTimeout); });
       },
     },
 
@@ -1227,9 +1269,24 @@
             if (a[sortKey] > b[sortKey]) return 1 * dir;
             return 0;
           });
-          ctx.mount.querySelector("#tbl-demo tbody").innerHTML = sorted.map(function (r) {
-            return '<tr><td><strong>' + r.site + "</strong></td><td>" + r.register + '</td><td><span class="status-row"><span class="dot dot--' + r.status + '"></span>' + (r.status === "ok" ? "Live" : "Sync") + '</span></td><td class="mono tnum">' + r.cls.toFixed(2) + '</td><td class="mono tnum">' + r.latency + " ms</td></tr>";
-          }).join("");
+          var tbody = ctx.mount.querySelector("#tbl-demo tbody");
+          if (!tbody.children.length) {
+            tbody.innerHTML = sorted.map(function (r) {
+              return '<tr data-row-key="' + r.site + '"><td><strong>' + r.site + "</strong></td><td>" + r.register + '</td><td><span class="status-row"><span class="dot dot--' + r.status + '"></span>' + (r.status === "ok" ? "Live" : "Sync") + '</span></td><td class="mono tnum">' + r.cls.toFixed(2) + '</td><td class="mono tnum">' + r.latency + " ms</td></tr>";
+            }).join("");
+            return;
+          }
+          var reorder = function () {
+            sorted.forEach(function (r) {
+              var tr = tbody.querySelector('tr[data-row-key="' + r.site + '"]');
+              if (tr) tbody.appendChild(tr);
+            });
+          };
+          if (window.AKN_MOTION) {
+            window.AKN_MOTION.flipChildren(tbody, "tr", reorder, { keyAttr: "data-row-key" });
+          } else {
+            reorder();
+          }
         }
         draw();
         ctx.mount.querySelectorAll("[data-sk]").forEach(function (b) {
@@ -1267,7 +1324,7 @@
               '<button type="button" class="tab-line-btn" role="tab" aria-selected="false" data-tab="tokens">Tokens</button>' +
               '<button type="button" class="tab-line-btn" role="tab" aria-selected="false" data-tab="usage">Usage</button>' +
               "</div>" +
-              '<p class="doc-p" role="tabpanel" id="tabs-line-panel" style="margin:4px 0 0">' + content.overview + "</p>",
+              '<div class="slide-viewport"><p class="doc-p" role="tabpanel" id="tabs-line-panel" style="margin:4px 0 0">' + content.overview + "</p></div>",
             code: '<div class="tabs-line" role="tablist">\n  <button class="tab-line-btn is-active" role="tab" aria-selected="true">Overview</button>\n  <button class="tab-line-btn" role="tab" aria-selected="false">Tokens</button>\n</div>',
           }) +
           ctx.demoCard({
@@ -1278,29 +1335,29 @@
               '<button type="button" class="tab-pill-btn" role="tab" aria-selected="false" data-pt="Personal Dark">Personal Dark</button>' +
               '<button type="button" class="tab-pill-btn" role="tab" aria-selected="false" data-pt="Business">Business</button>' +
               "</div>" +
-              '<span class="mono-dim" id="tabs-pill-out">Active: Personal Light</span>',
+              '<div class="slide-viewport" style="width:auto"><span class="mono-dim" id="tabs-pill-out" style="display:inline-block">Active: Personal Light</span></div>',
             code: '<div class="tabs-pill"><button class="tab-pill-btn is-active">Light</button><button class="tab-pill-btn">Dark</button></div>',
           });
-        ctx.mount.querySelectorAll("[data-tab]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            ctx.mount.querySelectorAll("[data-tab]").forEach(function (x) {
-              var on = x === b;
-              x.classList.toggle("is-active", on);
-              x.setAttribute("aria-selected", String(on));
-            });
-            ctx.mount.querySelector("#tabs-line-panel").textContent = content[b.getAttribute("data-tab")];
+        var linePanel = ctx.mount.querySelector("#tabs-line-panel");
+        var pillOut = ctx.mount.querySelector("#tabs-pill-out");
+        if (window.AKN_MOTION) {
+          window.AKN_MOTION.bindSlidingTabs(ctx.mount.querySelector("#tabs-line"), {
+            ctx: ctx,
+            onChange: function (b, _idx, dir) {
+              window.AKN_MOTION.slidePanel(linePanel, dir, function () {
+                linePanel.textContent = content[b.getAttribute("data-tab")];
+              });
+            },
           });
-        });
-        ctx.mount.querySelectorAll("[data-pt]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            ctx.mount.querySelectorAll("[data-pt]").forEach(function (x) {
-              var on = x === b;
-              x.classList.toggle("is-active", on);
-              x.setAttribute("aria-selected", String(on));
-            });
-            ctx.mount.querySelector("#tabs-pill-out").textContent = "Active: " + b.getAttribute("data-pt");
+          window.AKN_MOTION.bindSlidingTabs(ctx.mount.querySelector("#tabs-pill"), {
+            ctx: ctx,
+            onChange: function (b, _idx, dir) {
+              window.AKN_MOTION.slidePanel(pillOut, dir, function () {
+                pillOut.textContent = "Active: " + b.getAttribute("data-pt");
+              });
+            },
           });
-        });
+        }
       },
     },
 
