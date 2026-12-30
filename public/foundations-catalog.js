@@ -1070,8 +1070,8 @@
           '<p class="mono-dim" style="margin:0">Skipped on repeat visits and reduced-motion settings.</p>' +
           "</div></div>" +
           '<section class="doc-section" id="micro-interactions-lab">' +
-          '<h2 class="doc-h2">13 Micro-Interactions</h2>' +
-          '<p class="doc-p">Same design. Same layout. Motion that feels physical instead of cheap.</p>' +
+          '<h2 class="doc-h2">Micro-interactions</h2>' +
+          '<p class="doc-p">Interactive state transitions built on the shared optical curve, each with a reduced-motion fallback.</p>' +
           '<div class="mi-grid" id="mi-grid"></div>' +
           "</section>";
 
@@ -1109,11 +1109,11 @@
           {
             num: "01",
             title: "Button press",
-            desc: "Cheap opacity dim vs tactile press with shadow compression.",
+            desc: "Flat opacity dim compared with a tactile press and shadow compression.",
             stretch: true,
             body:
               '<div class="mi-press-pair">' +
-              '<div class="mi-press-cell"><span class="mi-press-label">Cheap</span><button type="button" class="mi-press-btn--cheap">Deploy release</button></div>' +
+              '<div class="mi-press-cell"><span class="mi-press-label">Flat</span><button type="button" class="mi-press-btn--cheap">Deploy release</button></div>' +
               '<div class="mi-press-cell"><span class="mi-press-label">Tactile</span><button type="button" class="mi-press-btn--tactile">Deploy release</button></div>' +
               "</div>",
             code:
