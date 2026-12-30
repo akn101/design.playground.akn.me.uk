@@ -54,29 +54,116 @@
   var toastStack = document.getElementById("toast-stack");
   function showToast(msg, tone, action) {
     if (!toastStack) return;
+    var reduced = !!(window.AKN_MOTION && window.AKN_MOTION.reduced());
+    var duration = action ? 4400 : 2600;
+    var remaining = duration;
+    var startedAt = 0;
+    var dismissTimer = 0;
+    var removeTimer = 0;
+    var closed = false;
+    var paused = false;
+
     var el = document.createElement("div");
     el.className = "toast-item" + (tone ? " toast-item--" + tone : "");
     el.setAttribute("role", "status");
+
     var span = document.createElement("span");
+    span.className = "toast-msg";
     span.textContent = msg;
     el.appendChild(span);
+
     if (action && action.label) {
       var ab = document.createElement("button");
       ab.type = "button";
       ab.className = "toast-action";
       ab.textContent = action.label;
       ab.addEventListener("click", function () {
-        el.remove();
+        dismiss(true);
         if (action.onClick) action.onClick();
       });
       el.appendChild(ab);
     }
-    toastStack.appendChild(el);
-    while (toastStack.children.length > 4) toastStack.firstElementChild.remove();
-    setTimeout(function () {
+
+    var progress = document.createElement("span");
+    progress.className = "toast-progress";
+    progress.setAttribute("aria-hidden", "true");
+    el.appendChild(progress);
+
+    function cleanupToastListeners() {
+      clearTimeout(dismissTimer);
+      clearTimeout(removeTimer);
+      el.removeEventListener("pointerenter", pause);
+      el.removeEventListener("pointerleave", resumeIfIdle);
+      el.removeEventListener("focusin", pause);
+      el.removeEventListener("focusout", resumeIfIdle);
+    }
+
+    function dismiss(immediate) {
+      if (closed) return;
+      closed = true;
+      cleanupToastListeners();
+      if (immediate || reduced) {
+        el.remove();
+        return;
+      }
       el.classList.add("is-leaving");
-      setTimeout(function () { el.remove(); }, 180);
-    }, action ? 3800 : 2100);
+      removeTimer = setTimeout(function () { el.remove(); }, 180);
+    }
+
+    function startCountdown() {
+      if (closed) return;
+      clearTimeout(dismissTimer);
+      paused = false;
+      startedAt = Date.now();
+      if (!reduced) {
+        progress.style.transition = "transform " + remaining + "ms linear";
+        progress.style.transform = "scaleX(0)";
+      }
+      dismissTimer = setTimeout(function () { dismiss(false); }, remaining);
+    }
+
+    function pause() {
+      if (closed || paused) return;
+      paused = true;
+      clearTimeout(dismissTimer);
+      remaining = Math.max(0, remaining - (Date.now() - startedAt));
+      if (!reduced) {
+        var current = getComputedStyle(progress).transform;
+        progress.style.transition = "none";
+        progress.style.transform = current && current !== "none" ? current : "scaleX(" + (remaining / duration).toFixed(4) + ")";
+      }
+    }
+
+    function resumeIfIdle() {
+      if (closed || !paused) return;
+      setTimeout(function () {
+        if (closed || !paused) return;
+        if (el.matches(":hover") || el.contains(document.activeElement)) return;
+        startCountdown();
+      }, 0);
+    }
+
+    el.addEventListener("pointerenter", pause);
+    el.addEventListener("pointerleave", resumeIfIdle);
+    el.addEventListener("focusin", pause);
+    el.addEventListener("focusout", resumeIfIdle);
+    el.__aknDismiss = function () { dismiss(true); };
+
+    toastStack.appendChild(el);
+    while (toastStack.children.length > 4) {
+      var oldest = toastStack.firstElementChild;
+      if (oldest && typeof oldest.__aknDismiss === "function") oldest.__aknDismiss();
+      else if (oldest) oldest.remove();
+    }
+
+    if (reduced) {
+      progress.style.transform = "scaleX(1)";
+      startCountdown();
+    } else {
+      progress.style.transform = "scaleX(1)";
+      progress.getBoundingClientRect();
+      startCountdown();
+    }
   }
 
   /* ── Global Modal / Drawer Engine ── */
@@ -148,6 +235,7 @@
   }
 
   /* ── Register Switcher ── */
+  var regSwitch = document.querySelector(".register-switch");
   var regBtns = Array.prototype.slice.call(document.querySelectorAll("[data-set-register]"));
   var themeMeta = document.getElementById("theme-color-meta");
   var THEME_COLORS = {
@@ -159,17 +247,31 @@
     html.setAttribute("data-register", reg);
     if (themeMeta) themeMeta.setAttribute("content", THEME_COLORS[reg] || "#0A0A09");
     regBtns.forEach(function (btn) {
-      btn.classList.toggle("is-active", btn.getAttribute("data-set-register") === reg);
+      var on = btn.getAttribute("data-set-register") === reg;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", String(on));
     });
+    if (regSwitch && typeof regSwitch.__aknSyncTabs === "function") {
+      regSwitch.__aknSyncTabs(true);
+    }
     if (typeof window.__aknFerroRender === "function") window.__aknFerroRender();
     var p = resolvePath();
     if (p === "/principles" || p === "/colors") mountRoute();
   }
-  regBtns.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      setRegister(btn.getAttribute("data-set-register"));
+  if (regSwitch && window.AKN_MOTION && typeof window.AKN_MOTION.bindSlidingTabs === "function") {
+    window.AKN_MOTION.bindSlidingTabs(regSwitch, {
+      buttonSelector: ".reg-btn",
+      onChange: function (btn) {
+        setRegister(btn.getAttribute("data-set-register"));
+      },
     });
-  });
+  } else {
+    regBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        setRegister(btn.getAttribute("data-set-register"));
+      });
+    });
+  }
 
   /* ── Tokens Modal ── */
   var cachedTokensCss = "";
@@ -302,14 +404,27 @@
       }).join("");
     }
     draw();
-    ctx.mount.querySelectorAll("[data-cat]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        activeCat = b.getAttribute("data-cat");
-        ctx.mount.querySelectorAll("[data-cat]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
-        draw();
+    if (window.AKN_MOTION && typeof window.AKN_MOTION.bindSlidingTabs === "function") {
+      window.AKN_MOTION.bindSlidingTabs(ctx.mount.querySelector("#idx-cats"), {
+        ctx: ctx,
+        onChange: function (btn, idx, dir) {
+          activeCat = btn.getAttribute("data-cat");
+          window.AKN_MOTION.slidePanel(grid, dir, draw);
+        },
       });
-    });
-    ctx.mount.querySelector("#idx-search").addEventListener("input", function (e) { q = e.target.value.trim().toLowerCase(); draw(); });
+    } else {
+      ctx.mount.querySelectorAll("[data-cat]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          activeCat = b.getAttribute("data-cat");
+          ctx.mount.querySelectorAll("[data-cat]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+          draw();
+        });
+      });
+    }
+    var idxSearch = ctx.mount.querySelector("#idx-search");
+    var onIdxSearch = function (e) { q = e.target.value.trim().toLowerCase(); draw(); };
+    idxSearch.addEventListener("input", onIdxSearch);
+    ctx.onCleanup(function () { idxSearch.removeEventListener("input", onIdxSearch); });
   }
 
   /* ── Command Menu (⌘K) ── */
@@ -483,6 +598,17 @@
       (next ? '<a class="pager-link pager-link--next" href="#' + next.path + '"><span class="pager-dir">Next ' + window.aknIcon("arrow-right", 12) + '</span><span class="pager-title">' + escHtml(next.title) + "</span></a>" : "");
 
     document.title = route.title === "Introduction" ? "AKN Design System" : route.title + " · AKN Design System";
+    if (!window.AKN_MOTION || !window.AKN_MOTION.reduced()) {
+      article.classList.remove("is-entering");
+      void article.offsetWidth;
+      article.classList.add("is-entering");
+      var onAnimEnd = function () { article.classList.remove("is-entering"); };
+      article.addEventListener("animationend", onAnimEnd, { once: true });
+      ctx.onCleanup(function () {
+        article.removeEventListener("animationend", onAnimEnd);
+        article.classList.remove("is-entering");
+      });
+    }
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 

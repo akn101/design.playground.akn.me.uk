@@ -45,12 +45,20 @@
           });
         var mode = "single";
         var acc = ctx.mount.querySelector("#acc-demo");
-        ctx.mount.querySelectorAll("[data-am]").forEach(function (b) {
-          b.addEventListener("click", function () {
-            mode = b.getAttribute("data-am");
-            ctx.mount.querySelectorAll("[data-am]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+        var accModeEl = ctx.mount.querySelector("#acc-mode");
+        if (window.AKN_MOTION && typeof window.AKN_MOTION.bindSlidingTabs === "function") {
+          window.AKN_MOTION.bindSlidingTabs(accModeEl, {
+            ctx: ctx,
+            onChange: function (b) { mode = b.getAttribute("data-am"); },
           });
-        });
+        } else {
+          ctx.mount.querySelectorAll("[data-am]").forEach(function (b) {
+            b.addEventListener("click", function () {
+              mode = b.getAttribute("data-am");
+              ctx.mount.querySelectorAll("[data-am]").forEach(function (x) { x.classList.toggle("is-active", x === b); });
+            });
+          });
+        }
         acc.querySelectorAll(".acc-trigger").forEach(function (tr) {
           tr.addEventListener("click", function () {
             var item = tr.closest(".acc-item");
@@ -139,15 +147,28 @@
             code: '<div class="note note--accent">\n  <div class="note-body"><div><strong>Accent:</strong> Concise message.</div></div>\n</div>',
           }) +
           ctx.demoCard({
-            title: "Dismissible with restore",
+            title: "Dismissible with undo",
+            desc: "Collapses smoothly via CSS grid-template-rows and triggers an undo toast.",
             stageClass: "demo-stage--col",
-            body: '<div id="banner-slot"><div class="note note--warn"><div class="note-body">' + ALERT_ICON + '<div><strong>Scheduled sync:</strong> Read-only mirror refreshes at 04:00 UTC.</div></div><button type="button" class="btn btn--xs btn--ghost" id="banner-dismiss">Dismiss</button></div></div><button type="button" class="btn btn--secondary btn--sm" id="banner-restore" hidden style="align-self:flex-start">Restore banner</button>',
-            code: '<div class="note note--warn">... <button class="btn btn--xs btn--ghost">Dismiss</button></div>',
+            body:
+              '<div class="banner-collapse" id="banner-slot"><div class="banner-collapse-inner">' +
+              '<div class="note note--warn"><div class="note-body">' + ALERT_ICON + '<div><strong>Scheduled sync:</strong> Read-only mirror refreshes at 04:00 UTC.</div></div><button type="button" class="btn btn--xs btn--ghost" id="banner-dismiss">Dismiss</button></div>' +
+              '</div></div>' +
+              '<button type="button" class="btn btn--secondary btn--sm" id="banner-restore" hidden style="align-self:flex-start">Restore banner</button>',
+            code: '<div class="banner-collapse"><div class="banner-collapse-inner"><div class="note note--warn">...</div></div></div>',
           });
         var slot = ctx.mount.querySelector("#banner-slot");
         var restore = ctx.mount.querySelector("#banner-restore");
-        ctx.mount.querySelector("#banner-dismiss").addEventListener("click", function () { slot.hidden = true; restore.hidden = false; });
-        restore.addEventListener("click", function () { slot.hidden = false; restore.hidden = true; });
+        function restoreBanner() {
+          slot.classList.remove("is-dismissed");
+          restore.hidden = true;
+        }
+        ctx.mount.querySelector("#banner-dismiss").addEventListener("click", function () {
+          slot.classList.add("is-dismissed");
+          restore.hidden = false;
+          ctx.showToast("Notice dismissed", "", { label: "Undo", onClick: restoreBanner });
+        });
+        restore.addEventListener("click", restoreBanner);
       },
     },
 
@@ -372,23 +393,50 @@
           ctx.header("Components · Layout", "Card & Ledger Row", this.summary, this.usedOn) +
           ctx.demoCard({
             title: "Card surfaces",
+            desc: "Move the cursor over the interactive card to preview pointer spotlight illumination.",
             body:
               '<div class="live-grid" style="width:100%">' +
               '<div class="card"><span class="mono-tag">Default</span><div class="doc-h3" style="margin-top:6px">Backing Card</div><p class="live-desc" style="margin:0">Crisp 1px hairline over page ground.</p></div>' +
-              '<a class="card card--interactive" href="#/components/card"><span class="mono-tag">Interactive</span><div class="doc-h3" style="margin-top:6px">Hover Lift</div><p class="live-desc" style="margin:0">2px rise and signal-orange border.</p></a>' +
+              '<a class="card card--interactive card--spotlight" id="card-spot-demo" href="#/components/card"><div class="card-spot-inner"><span class="mono-tag">Interactive</span><div class="doc-h3" style="margin-top:6px">Pointer Spotlight</div><p class="live-desc" style="margin:0">Hairline rim glow with subtle lift.</p></div></a>' +
               '<div class="card card--dashed"><span class="mono-tag">Boundary</span><div class="doc-h3" style="margin-top:6px">Dashed Rule</div><p class="live-desc" style="margin:0">Used for Auracare separation.</p></div>' +
               "</div>",
-            code: '<a class="card card--interactive" href="/work">...</a>',
+            code: '<a class="card card--interactive card--spotlight" href="/work">...</a>',
+          }) +
+          ctx.demoCard({
+            title: "Expandable detail card",
+            desc: "Hairline card revealing specification metadata without layout snap.",
+            stageClass: "demo-stage--col",
+            body:
+              '<div class="card card--detail" id="card-detail-demo">' +
+              '<button type="button" class="card-detail-trigger" id="card-detail-btn" aria-expanded="false">' +
+              '<span><span class="mono-tag">Specification</span><span class="doc-h3" style="display:block;margin-top:4px">Zero-build asset bundle</span></span>' +
+              '<span class="card-detail-chev">' + CHEV_DOWN + '</span></button>' +
+              '<div class="card-detail-panel"><div class="card-detail-panel-inner">' +
+              '<div class="card-detail-body"><div class="card-detail-grid">' +
+              '<div><span class="mono-dim">Pipeline</span><div class="mono tnum">Static HTML/CSS/JS</div></div>' +
+              '<div><span class="mono-dim">Motion</span><div class="mono tnum">cubic-bezier(0.22, 1, 0.36, 1)</div></div>' +
+              '<div><span class="mono-dim">Registers</span><div class="mono tnum">Business · Dark · Light</div></div>' +
+              '</div></div></div></div></div>',
+            code: '<div class="card card--detail is-open">...</div>',
           }) +
           ctx.demoCard({
             title: "3-col Work Ledger (akn.me.uk)",
             body:
               '<div class="demo-ledger">' +
-              '<a class="demo-ledger-row" href="https://akn.org.uk" target="_blank" rel="noopener noreferrer"><span class="demo-ledger-id"><strong>Slate</strong><span class="mono-dim">Director · AKN Systems</span></span><span class="demo-ledger-scope">London, Manchester, US, HK, China &amp; Singapore</span><span class="demo-ledger-right"><span class="demo-ledger-arr">' + ic("arrow-right", 13) + '</span><span class="mono-dim tnum">2026–</span></span></a>' +
+              '<a class="demo-ledger-row" href="https://akn.org.uk" target="_blank" rel="noopener noreferrer"><span class="demo-ledger-id"><strong>Studio</strong><span class="mono-dim">Engineering · AKN</span></span><span class="demo-ledger-scope">London, Hong Kong &amp; Singapore</span><span class="demo-ledger-right"><span class="demo-ledger-arr">' + ic("arrow-right", 13) + '</span><span class="mono-dim tnum">2026–</span></span></a>' +
               '<a class="demo-ledger-row" href="#/components/card"><span class="demo-ledger-id"><strong>Iris</strong><span class="mono-dim">Archive</span></span><span class="demo-ledger-scope">Aspect-honest photography roll</span><span class="demo-ledger-right"><span class="demo-ledger-arr">' + ic("arrow-right", 13) + '</span><span class="mono-dim tnum">2025–</span></span></a>' +
               "</div>",
-            code: '<a class="demo-ledger-row" href="/slate">\n  <span class="demo-ledger-id"><strong>Slate</strong><span class="mono-dim">Director</span></span>\n  <span class="demo-ledger-scope">London, Manchester, US, HK, China &amp; Singapore</span>\n  <span class="demo-ledger-right"><span class="demo-ledger-arr"><!-- arrow-right SVG --></span><span class="mono-dim tnum">2026–</span></span>\n</a>',
+            code: '<a class="demo-ledger-row" href="/studio">\n  <span class="demo-ledger-id"><strong>Studio</strong><span class="mono-dim">Engineering</span></span>\n  <span class="demo-ledger-scope">London, Hong Kong &amp; Singapore</span>\n  <span class="demo-ledger-right"><span class="demo-ledger-arr"><!-- arrow-right SVG --></span><span class="mono-dim tnum">2026–</span></span>\n</a>',
           });
+        if (window.AKN_MOTION && typeof window.AKN_MOTION.bindSpotlight === "function") {
+          window.AKN_MOTION.bindSpotlight(ctx.mount.querySelector("#card-spot-demo"), ctx);
+        }
+        var detCard = ctx.mount.querySelector("#card-detail-demo");
+        var detBtn = ctx.mount.querySelector("#card-detail-btn");
+        detBtn.addEventListener("click", function () {
+          var open = detCard.classList.toggle("is-open");
+          detBtn.setAttribute("aria-expanded", String(open));
+        });
       },
     },
 
@@ -454,6 +502,9 @@
             code: '<button type="button" class="choicebox is-selected">\n  <span><span class="choicebox-title">Personal Register</span><span class="choicebox-desc">Warm paper.</span></span>\n  <span class="choicebox-indicator"></span>\n</button>',
           });
         ctx.mount.querySelectorAll("[data-cb]").forEach(function (btn) {
+          if (window.AKN_MOTION && typeof window.AKN_MOTION.bindSpotlight === "function") {
+            window.AKN_MOTION.bindSpotlight(btn, ctx);
+          }
           btn.addEventListener("click", function () {
             ctx.mount.querySelectorAll("[data-cb]").forEach(function (b) { b.classList.toggle("is-selected", b === btn); });
             ctx.showToast("Selected: " + btn.getAttribute("data-cb"));
@@ -473,24 +524,56 @@
       render: function (ctx) {
         var cmd = "vercel --prod --yes --scope akn101s-projects";
         var cssCode = "html[data-register=\"personal-light\"] {\n  --bg: #FAFAF7;\n  --accent: #EA580C;\n  --ease: cubic-bezier(0.22, 1, 0.36, 1);\n}";
+        var copyMorph = window.AKN_MOTION ? window.AKN_MOTION.morphHtml("copy", "check", 14) : COPY_ICON;
+        var copyMorphSm = window.AKN_MOTION ? window.AKN_MOTION.morphHtml("copy", "check", 12) : COPY_ICON;
+        var timers = [];
         ctx.mount.innerHTML =
           ctx.header("Components · Display", "Code & Snippet", this.summary, this.usedOn) +
           ctx.demoCard({
             title: "Inline & terminal snippet",
+            desc: "Copy controls morph cleanly from copy to check with zero layout shift.",
             stageClass: "demo-stage--col",
             body:
               '<p class="doc-p" style="margin:0">Use <code>--ease</code> with <code>tabular-nums</code> on every clock and ledger readout.</p>' +
-              '<div class="snippet"><span class="snippet-cmd"><span class="snippet-prompt">$</span>' + cmd + '</span><button type="button" class="icon-btn" id="snip-copy" aria-label="Copy command">' + COPY_ICON + "</button></div>",
+              '<div class="snippet"><span class="snippet-cmd"><span class="snippet-prompt">$</span>' + cmd + '</span><button type="button" class="icon-btn" id="snip-copy" aria-label="Copy command">' + copyMorph + "</button></div>",
             code: '<div class="snippet"><span class="snippet-cmd"><span class="snippet-prompt">$</span>' + cmd + "</span></div>",
           }) +
           ctx.demoCard({
             title: "Code block",
             stageClass: "demo-stage--flush",
-            body: '<div class="codeblock" style="border:0;border-radius:0"><div class="codeblock-head"><span>tokens.css</span><button type="button" class="btn btn--xs btn--ghost" id="cb-copy" style="color:#ECEAE3">Copy</button></div><pre><code>' + ctx.escHtml(cssCode) + "</code></pre></div>",
+            body: '<div class="codeblock" style="border:0;border-radius:0"><div class="codeblock-head"><span>tokens.css</span><button type="button" class="btn btn--xs btn--ghost code-copy-btn" id="cb-copy" style="color:#ECEAE3">' + copyMorphSm + '<span id="cb-copy-lbl">Copy</span></button></div><pre><code>' + ctx.escHtml(cssCode) + "</code></pre></div>",
             code: cssCode,
           });
-        ctx.mount.querySelector("#snip-copy").addEventListener("click", function () { ctx.copyText(cmd, "Copied command"); });
-        ctx.mount.querySelector("#cb-copy").addEventListener("click", function () { ctx.copyText(cssCode, "Copied tokens.css snippet"); });
+        var snipBtn = ctx.mount.querySelector("#snip-copy");
+        var snipMorph = snipBtn.querySelector(".icon-morph");
+        var snipTimer = 0;
+        snipBtn.addEventListener("click", function () {
+          ctx.copyText(cmd, "Copied command");
+          clearTimeout(snipTimer);
+          if (snipMorph) snipMorph.classList.add("is-alt");
+          snipBtn.style.color = "var(--ok)";
+          snipTimer = setTimeout(function () {
+            if (snipMorph) snipMorph.classList.remove("is-alt");
+            snipBtn.style.color = "";
+          }, 1200);
+          timers.push(snipTimer);
+        });
+        var cbBtn = ctx.mount.querySelector("#cb-copy");
+        var cbMorph = cbBtn.querySelector(".icon-morph");
+        var cbLbl = ctx.mount.querySelector("#cb-copy-lbl");
+        var cbTimer = 0;
+        cbBtn.addEventListener("click", function () {
+          ctx.copyText(cssCode, "Copied tokens.css snippet");
+          clearTimeout(cbTimer);
+          if (cbMorph) cbMorph.classList.add("is-alt");
+          if (cbLbl) cbLbl.textContent = "Copied";
+          cbTimer = setTimeout(function () {
+            if (cbMorph) cbMorph.classList.remove("is-alt");
+            if (cbLbl) cbLbl.textContent = "Copy";
+          }, 1200);
+          timers.push(cbTimer);
+        });
+        ctx.onCleanup(function () { timers.forEach(clearTimeout); });
       },
     },
 
@@ -799,27 +882,27 @@
             title: "Collapsible repo tree",
             body:
               '<div class="ftree" id="ftree-demo">' +
-              '<button type="button" class="ftree-row" data-folder="public">' + ic("chevron-down", 12, "ftree-chev") + ic("folder", 13, "ftree-kind") + "<span>public/</span></button>" +
-              '<div class="ftree-children" data-children="public">' +
+              '<button type="button" class="ftree-row" data-folder="public" aria-expanded="true">' + ic("chevron-down", 12, "ftree-chev") + ic("folder", 13, "ftree-kind") + "<span>public/</span></button>" +
+              '<div class="ftree-collapse" data-children="public"><div class="ftree-collapse-inner"><div class="ftree-children">' +
               '<button type="button" class="ftree-row" data-file="public/index.html">' + ic("file", 12, "ftree-kind") + "<span>index.html</span></button>" +
               '<button type="button" class="ftree-row is-active" data-file="public/tokens.css">' + ic("file", 12, "ftree-kind") + "<span>tokens.css</span></button>" +
               '<button type="button" class="ftree-row" data-file="public/styles.css">' + ic("file", 12, "ftree-kind") + "<span>styles.css</span></button>" +
               '<button type="button" class="ftree-row" data-file="public/foundations-catalog.js">' + ic("file", 12, "ftree-kind") + "<span>foundations-catalog.js</span></button>" +
               '<button type="button" class="ftree-row" data-file="public/components-catalog.js">' + ic("file", 12, "ftree-kind") + "<span>components-catalog.js</span></button>" +
               '<button type="button" class="ftree-row" data-file="public/app.js">' + ic("file", 12, "ftree-kind") + "<span>app.js</span></button>" +
-              "</div>" +
+              "</div></div></div>" +
               '<button type="button" class="ftree-row" data-file="vercel.json">' + ic("file", 12, "ftree-kind") + "<span>vercel.json</span></button>" +
               '<button type="button" class="ftree-row" data-file="README.md">' + ic("file", 12, "ftree-kind") + "<span>README.md</span></button>" +
               "</div>" +
               '<span class="mono-dim" id="ftree-sel">Selected: public/tokens.css</span>',
-            code: '<div class="ftree">\n  <button class="ftree-row"><!-- chevron-down + folder SVGs --> public/</button>\n  <div class="ftree-children">\n    <button class="ftree-row is-active">tokens.css</button>\n  </div>\n</div>',
+            code: '<div class="ftree">\n  <button class="ftree-row" aria-expanded="true"><!-- chevron-down + folder SVGs --> public/</button>\n  <div class="ftree-collapse"><div class="ftree-collapse-inner"><div class="ftree-children">\n    <button class="ftree-row is-active">tokens.css</button>\n  </div></div></div>\n</div>',
           });
         ctx.mount.querySelectorAll("[data-folder]").forEach(function (fb) {
           fb.addEventListener("click", function () {
             var ch = ctx.mount.querySelector('[data-children="' + fb.getAttribute("data-folder") + '"]');
-            var open = ch.hidden;
-            ch.hidden = !open;
-            fb.classList.toggle("is-collapsed", !open);
+            var collapsed = ch.classList.toggle("is-collapsed");
+            fb.classList.toggle("is-collapsed", collapsed);
+            fb.setAttribute("aria-expanded", String(!collapsed));
           });
         });
         ctx.mount.querySelectorAll("[data-file]").forEach(function (f) {
@@ -845,11 +928,18 @@
           ctx.header("Components · Feedback", "Gauge & Progress", this.summary, this.usedOn) +
           ctx.demoCard({
             title: "Interactive gauge & progress bar",
-            controls: '<label style="display:flex;align-items:center;gap:8px;font-size:12px"><span class="mono-dim">Value</span><input type="range" class="slider" id="g-slider" min="0" max="100" value="76" style="width:120px"/></label>',
+            desc: "Click a preset or drag the slider to tween arc, bar, and tabular numeral in sync.",
+            controls:
+              '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">' +
+              '<button type="button" class="btn btn--xs btn--secondary" data-gpreset="24">24%</button>' +
+              '<button type="button" class="btn btn--xs btn--secondary" data-gpreset="76">76%</button>' +
+              '<button type="button" class="btn btn--xs btn--secondary" data-gpreset="96">96%</button>' +
+              '<label style="display:flex;align-items:center;gap:8px;font-size:12px"><span class="mono-dim">Value</span><input type="range" class="slider" id="g-slider" min="0" max="100" value="76" style="width:120px"/></label>' +
+              "</div>",
             stageClass: "demo-stage--col",
             body:
               '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:28px">' +
-              '<div class="gauge" style="width:88px;height:88px"><svg width="88" height="88" viewBox="0 0 88 88"><circle class="gauge-track" cx="44" cy="44" r="' + r + '" stroke-width="7"/><circle class="gauge-fill" id="g-arc" cx="44" cy="44" r="' + r + '" stroke="var(--accent)" stroke-width="7" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * 0.24).toFixed(2) + '"/></svg><span class="gauge-label" id="g-lbl" style="font-size:1.1rem">76</span></div>' +
+              '<div class="gauge" style="width:88px;height:88px"><svg width="88" height="88" viewBox="0 0 88 88"><circle class="gauge-track" cx="44" cy="44" r="' + r + '" stroke-width="7"/><circle class="gauge-fill" id="g-arc" cx="44" cy="44" r="' + r + '" stroke="var(--accent)" stroke-width="7" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + (c * 0.24).toFixed(2) + '"/></svg><span class="gauge-label tnum" id="g-lbl" style="font-size:1.1rem">76</span></div>' +
               '<div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:14px">' +
               '<div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px"><span>Linear progress</span><span class="mono tnum" id="p-lbl">76%</span></div><div class="progress"><div class="progress-fill" id="p-fill" style="width:76%"></div></div></div>' +
               '<div><div style="font-size:12px;margin-bottom:6px">Indeterminate (macOS)</div><div class="progress"><div class="progress-fill progress-fill--indeterminate"></div></div></div>' +
@@ -857,15 +947,57 @@
             code: '<div class="progress"><div class="progress-fill" style="width:76%"></div></div>\n<div class="progress"><div class="progress-fill progress-fill--indeterminate"></div></div>',
           });
         var sl = ctx.mount.querySelector("#g-slider");
-        sl.addEventListener("input", function () {
-          var v = Number(sl.value);
-          var arc = ctx.mount.querySelector("#g-arc");
-          arc.style.strokeDashoffset = (c * (1 - v / 100)).toFixed(2);
-          arc.style.stroke = v >= 85 ? "var(--ok)" : v <= 25 ? "var(--danger)" : "var(--accent)";
-          ctx.mount.querySelector("#g-lbl").textContent = String(v);
-          ctx.mount.querySelector("#p-lbl").textContent = v + "%";
-          ctx.mount.querySelector("#p-fill").style.width = v + "%";
+        var arc = ctx.mount.querySelector("#g-arc");
+        var gLbl = ctx.mount.querySelector("#g-lbl");
+        var pLbl = ctx.mount.querySelector("#p-lbl");
+        var pFill = ctx.mount.querySelector("#p-fill");
+        var displayed = 76;
+        var rafId = 0;
+
+        function paint(val) {
+          displayed = val;
+          var rounded = Math.round(val);
+          arc.style.strokeDashoffset = (c * (1 - val / 100)).toFixed(2);
+          arc.style.stroke = val >= 85 ? "var(--ok)" : val <= 25 ? "var(--danger)" : "var(--accent)";
+          gLbl.textContent = String(rounded);
+          pLbl.textContent = rounded + "%";
+          pFill.style.width = val.toFixed(2) + "%";
+        }
+
+        function tweenTo(target, dur) {
+          cancelAnimationFrame(rafId);
+          sl.value = String(target);
+          if (window.AKN_MOTION && window.AKN_MOTION.reduced()) {
+            arc.classList.remove("is-tweening");
+            pFill.classList.remove("is-tweening");
+            paint(target);
+            return;
+          }
+          var from = displayed;
+          if (Math.abs(target - from) < 0.1) { paint(target); return; }
+          var start = performance.now();
+          arc.classList.add("is-tweening");
+          pFill.classList.add("is-tweening");
+          function step(now) {
+            var t = Math.min(1, (now - start) / dur);
+            var eased = 1 - Math.pow(1 - t, 3);
+            paint(from + (target - from) * eased);
+            if (t < 1) {
+              rafId = requestAnimationFrame(step);
+            } else {
+              rafId = 0;
+              arc.classList.remove("is-tweening");
+              pFill.classList.remove("is-tweening");
+            }
+          }
+          rafId = requestAnimationFrame(step);
+        }
+
+        sl.addEventListener("input", function () { tweenTo(Number(sl.value), 160); });
+        ctx.mount.querySelectorAll("[data-gpreset]").forEach(function (btn) {
+          btn.addEventListener("click", function () { tweenTo(Number(btn.getAttribute("data-gpreset")), 380); });
         });
+        ctx.onCleanup(function () { cancelAnimationFrame(rafId); });
       },
     },
 
@@ -1014,26 +1146,92 @@
       summary: "Numbered page bar with tabular numerals and crisp active ink inversion.",
       preview: '<div class="pagination"><span class="page-btn" style="min-width:22px;height:22px;font-size:10px">1</span><span class="page-btn is-active" style="min-width:22px;height:22px;font-size:10px">2</span><span class="page-btn" style="min-width:22px;height:22px;font-size:10px">3</span></div>',
       render: function (ctx) {
-        var page = 2, total = 6;
+        var page = 2, total = 6, perPage = 10;
+        var nums = "";
+        for (var i = 1; i <= total; i++) {
+          nums += '<button type="button" class="page-btn' + (i === page ? " is-active" : "") + '" data-p="' + i + '" aria-current="' + (i === page ? "page" : "false") + '">' + i + "</button>";
+        }
         ctx.mount.innerHTML =
           ctx.header("Components · Navigation", "Pagination", this.summary, this.usedOn) +
           ctx.demoCard({
             title: "Interactive pagination",
-            body: '<div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start"><div class="pagination" id="pg-bar"></div><span class="mono-dim tnum" id="pg-info"></span></div>',
+            desc: "Sliding active page indicator with direction-aware page panel transitions.",
+            stageClass: "demo-stage--col",
+            body:
+              '<div class="pg-wrap">' +
+              '<button type="button" class="page-btn" id="pg-prev" aria-label="Previous page">' + ic("chevron-left", 14) + "</button>" +
+              '<div class="pagination" id="pg-bar">' + nums + "</div>" +
+              '<button type="button" class="page-btn" id="pg-next" aria-label="Next page">' + ic("chevron-right", 14) + "</button>" +
+              "</div>" +
+              '<div class="pg-panel" id="pg-panel">' +
+              '<div class="pg-panel-head"><strong id="pg-title"></strong><span class="mono-dim tnum" id="pg-info"></span></div>' +
+              '<p class="muted" style="margin:0;font-size:0.78rem" id="pg-range"></p>' +
+              "</div>",
             code: '<div class="pagination"><button class="page-btn" aria-label="Previous"><!-- chevron-left --></button><button class="page-btn is-active">2</button><button class="page-btn" aria-label="Next"><!-- chevron-right --></button></div>',
           });
-        function draw() {
-          var h = '<button type="button" class="page-btn" data-p="' + (page - 1) + '"' + (page === 1 ? " disabled" : "") + ' aria-label="Previous page">' + ic("chevron-left", 14) + "</button>";
-          for (var i = 1; i <= total; i++) h += '<button type="button" class="page-btn' + (i === page ? " is-active" : "") + '" data-p="' + i + '">' + i + "</button>";
-          h += '<button type="button" class="page-btn" data-p="' + (page + 1) + '"' + (page === total ? " disabled" : "") + ' aria-label="Next page">' + ic("chevron-right", 14) + "</button>";
-          var bar = ctx.mount.querySelector("#pg-bar");
-          bar.innerHTML = h;
-          ctx.mount.querySelector("#pg-info").textContent = "Page " + page + " of " + total;
+
+        var bar = ctx.mount.querySelector("#pg-bar");
+        var prevBtn = ctx.mount.querySelector("#pg-prev");
+        var nextBtn = ctx.mount.querySelector("#pg-next");
+        var panel = ctx.mount.querySelector("#pg-panel");
+        var titleEl = ctx.mount.querySelector("#pg-title");
+        var infoEl = ctx.mount.querySelector("#pg-info");
+        var rangeEl = ctx.mount.querySelector("#pg-range");
+        var pageNotes = [
+          "Opening essays & design notes",
+          "Surface registers & typography plates",
+          "Grid specs & spacing ratios",
+          "Vector marks & icon stroke guides",
+          "Interactive control specimens",
+          "Archive & changelog snapshots",
+        ];
+
+        function paintInfo() {
+          var start = (page - 1) * perPage + 1;
+          var end = page * perPage;
+          titleEl.textContent = pageNotes[page - 1] || "Archive page";
+          infoEl.textContent = "Page " + page + " of " + total;
+          rangeEl.textContent = "Showing items " + start + "–" + end + " of " + (total * perPage);
+          prevBtn.disabled = page === 1;
+          nextBtn.disabled = page === total;
           bar.querySelectorAll("[data-p]").forEach(function (b) {
-            b.addEventListener("click", function () { page = Number(b.getAttribute("data-p")); draw(); });
+            var active = Number(b.getAttribute("data-p")) === page;
+            b.classList.toggle("is-active", active);
+            b.setAttribute("aria-current", active ? "page" : "false");
           });
         }
-        draw();
+
+        function goTo(nextPage) {
+          if (nextPage < 1 || nextPage > total || nextPage === page) return;
+          var dir = nextPage > page ? 1 : -1;
+          page = nextPage;
+          if (window.AKN_MOTION && typeof window.AKN_MOTION.slidePanel === "function") {
+            window.AKN_MOTION.slidePanel(panel, dir, paintInfo);
+          } else {
+            paintInfo();
+          }
+          if (typeof bar.__aknSyncTabs === "function") bar.__aknSyncTabs(true);
+        }
+
+        paintInfo();
+        if (window.AKN_MOTION && typeof window.AKN_MOTION.bindSlidingTabs === "function") {
+          window.AKN_MOTION.bindSlidingTabs(bar, {
+            buttonSelector: "[data-p]",
+            ctx: ctx,
+            onChange: function (btn, idx, dir) {
+              var nextPage = Number(btn.getAttribute("data-p"));
+              if (nextPage === page) return;
+              page = nextPage;
+              window.AKN_MOTION.slidePanel(panel, dir, paintInfo);
+            },
+          });
+        } else {
+          bar.querySelectorAll("[data-p]").forEach(function (b) {
+            b.addEventListener("click", function () { goTo(Number(b.getAttribute("data-p"))); });
+          });
+        }
+        prevBtn.addEventListener("click", function () { goTo(page - 1); });
+        nextBtn.addEventListener("click", function () { goTo(page + 1); });
       },
     },
 
@@ -1370,18 +1568,44 @@
       summary: "Stacked non-blocking notifications anchored bottom-right with semantic tones and inline undo action.",
       preview: '<div class="toast-item" style="width:155px;padding:6px 9px;font-size:9px;box-shadow:none"><span>Copied #EA580C</span></div>',
       render: function (ctx) {
+        var archiveItems = [
+          { id: "n1", title: "February studio notes" },
+          { id: "n2", title: "Typography specimen v2" },
+          { id: "n3", title: "Domain renewal memo" },
+          { id: "n4", title: "Draft letter: quiet tooling" },
+        ];
         ctx.mount.innerHTML =
           ctx.header("Components · Feedback", "Toast", this.summary, this.usedOn) +
           ctx.demoCard({
             title: "Trigger live stacked toasts",
+            desc: "Every toast includes a shrinking countdown hairline bar that pauses on hover or keyboard focus.",
             body:
               '<button type="button" class="btn btn--secondary btn--sm" data-t="default">Default</button>' +
               '<button type="button" class="btn btn--secondary btn--sm" data-t="ok">Success</button>' +
               '<button type="button" class="btn btn--secondary btn--sm" data-t="warn">Warning</button>' +
               '<button type="button" class="btn btn--secondary btn--sm" data-t="danger">Danger</button>' +
               '<button type="button" class="btn btn--accent btn--sm" data-t="undo">With Undo</button>',
-            code: 'ctx.showToast("Saved draft", "ok");',
+            code: 'ctx.showToast("Saved draft", "ok");\nctx.showToast("Archived note", "", { label: "Undo", onClick: restore });',
+          }) +
+          ctx.demoCard({
+            title: "Archive with undo",
+            desc: "Rows collapse smoothly via CSS grid-template-rows. Hover the toast to pause the countdown before clicking Undo.",
+            stageClass: "demo-stage--col",
+            body:
+              '<div class="mi-undo-list" id="toast-undo-list">' +
+              archiveItems.map(function (it) {
+                return (
+                  '<div class="mi-undo-item" data-tu-item="' + it.id + '"><div class="mi-undo-inner"><div class="mi-undo-row">' +
+                  '<span>' + it.title + '</span>' +
+                  '<button type="button" class="btn btn--xs btn--ghost" data-tu-archive="' + it.id + '">Archive</button>' +
+                  "</div></div></div>"
+                );
+              }).join("") +
+              "</div>" +
+              '<div class="mi-undo-empty" id="toast-undo-empty" hidden><span>All notes archived</span><button type="button" class="btn btn--xs btn--secondary" id="toast-undo-reset">Reset list</button></div>',
+            code: 'row.classList.add("is-collapsed");\nctx.showToast("Archived " + title, "", { label: "Undo", onClick: function () { row.classList.remove("is-collapsed"); } });',
           });
+
         ctx.mount.querySelectorAll("[data-t]").forEach(function (b) {
           b.addEventListener("click", function () {
             var k = b.getAttribute("data-t");
@@ -1391,6 +1615,35 @@
             else if (k === "danger") ctx.showToast("Could not reach upstream API", "danger");
             else ctx.showToast("Archived letter draft", "", { label: "Undo", onClick: function () { ctx.showToast("Draft restored", "ok"); } });
           });
+        });
+
+        var emptyState = ctx.mount.querySelector("#toast-undo-empty");
+        var allRows = Array.prototype.slice.call(ctx.mount.querySelectorAll("[data-tu-item]"));
+        function syncEmpty() {
+          var remaining = allRows.filter(function (el) { return !el.classList.contains("is-collapsed"); }).length;
+          emptyState.hidden = remaining > 0;
+        }
+        ctx.mount.querySelectorAll("[data-tu-archive]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-tu-archive");
+            var row = ctx.mount.querySelector('[data-tu-item="' + id + '"]');
+            var item = archiveItems.find(function (x) { return x.id === id; });
+            if (!row || !item || row.classList.contains("is-collapsed")) return;
+            row.classList.add("is-collapsed");
+            syncEmpty();
+            ctx.showToast("Archived \u201C" + item.title + "\u201D", "", {
+              label: "Undo",
+              onClick: function () {
+                row.classList.remove("is-collapsed");
+                syncEmpty();
+                ctx.showToast("Restored \u201C" + item.title + "\u201D", "ok");
+              },
+            });
+          });
+        });
+        ctx.mount.querySelector("#toast-undo-reset").addEventListener("click", function () {
+          allRows.forEach(function (el) { el.classList.remove("is-collapsed"); });
+          syncEmpty();
         });
       },
     },

@@ -111,7 +111,7 @@
       var selector = opts.buttonSelector || ".tab-line-btn, .tab-pill-btn";
       var buttons = Array.prototype.slice.call(container.querySelectorAll(selector));
       if (!buttons.length) return function () {};
-      var isPill = container.classList.contains("tabs-pill");
+      var isPill = opts.matchBox != null ? !!opts.matchBox : !container.classList.contains("tabs-line");
       container.classList.add("has-slider");
       var slider = container.querySelector(".tab-slider");
       if (!slider) {
@@ -170,11 +170,18 @@
         return fn;
       });
 
+      container.__aknSyncTabs = function (animate) {
+        var nextIdx = buttons.findIndex(function (b) { return b.classList.contains("is-active"); });
+        if (nextIdx >= 0) activeIdx = nextIdx;
+        position(animate !== false && !reduced());
+      };
+
       var cleanup = function () {
         cancelAnimationFrame(rafId);
         if (ro) ro.disconnect();
         window.removeEventListener("resize", onResize);
         buttons.forEach(function (btn, i) { btn.removeEventListener("click", handlers[i]); });
+        if (container.__aknSyncTabs) delete container.__aknSyncTabs;
       };
       if (opts.ctx && opts.ctx.onCleanup) opts.ctx.onCleanup(cleanup);
       return cleanup;
@@ -627,19 +634,18 @@
           '<div class="dl-row" style="border-bottom:0;padding-bottom:0"><dt>Punctuation</dt><dd>Skip full stops on buttons, short labels, and single-line headings.</dd></div>' +
           "</dl></div></section>";
 
-        ctx.mount.querySelectorAll("[data-tone]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            var k = btn.getAttribute("data-tone");
-            var info = toneContexts[k];
-            ctx.mount.querySelectorAll("[data-tone]").forEach(function (x) {
-              var on = x === btn;
-              x.classList.toggle("is-active", on);
-              x.setAttribute("aria-selected", String(on));
+        var tonePanel = ctx.mount.querySelector("#tone-panel");
+        AKN_MOTION.bindSlidingTabs(ctx.mount.querySelector("#tone-tabs"), {
+          ctx: ctx,
+          onChange: function (btn, idx, dir) {
+            var info = toneContexts[btn.getAttribute("data-tone")];
+            if (!info) return;
+            AKN_MOTION.slidePanel(tonePanel, dir, function () {
+              ctx.mount.querySelector("#tone-label").textContent = info.label;
+              ctx.mount.querySelector("#tone-sample").textContent = info.sample;
+              ctx.mount.querySelector("#tone-note").textContent = info.note;
             });
-            ctx.mount.querySelector("#tone-label").textContent = info.label;
-            ctx.mount.querySelector("#tone-sample").textContent = info.sample;
-            ctx.mount.querySelector("#tone-note").textContent = info.note;
-          });
+          },
         });
       },
     },
@@ -862,28 +868,30 @@
           "</tbody></table></div></section>";
 
         var frame = ctx.mount.querySelector("#grid-preview-frame");
-        ctx.mount.querySelectorAll("[data-gm]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            ctx.mount.querySelectorAll("[data-gm]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+        AKN_MOTION.bindSlidingTabs(ctx.mount.querySelector("#grid-mode-tabs"), {
+          ctx: ctx,
+          onChange: function (btn, idx, dir) {
             var mode = btn.getAttribute("data-gm");
-            if (mode === "12") {
-              frame.innerHTML = '<div class="grid-cols-12">' + cells + "</div>";
-            } else if (mode === "personal") {
-              frame.innerHTML =
-                '<div style="max-width:560px;margin:0 auto;display:grid;grid-template-columns:1.2fr 0.8fr;gap:12px">' +
-                '<div style="padding:18px;border:1px dashed var(--accent);border-radius:4px;background:var(--accent-soft);font-family:var(--mono-font);font-size:11px;color:var(--accent)">Reading Column (900px max)</div>' +
-                '<div style="padding:18px;border:1px dashed var(--border-strong);border-radius:4px;background:var(--backing);font-family:var(--mono-font);font-size:11px;color:var(--muted)">Specimen</div>' +
-                "</div>";
-            } else {
-              frame.innerHTML =
-                '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:4px;overflow:hidden;border:1px solid var(--border-strong)">' +
-                '<div style="padding:20px 10px;background:#0A0A09;color:#F2EDE4;font-family:var(--mono-font);font-size:10px;text-align:center">Obsidian</div>' +
-                '<div style="padding:20px 10px;background:#11100E;color:#F2EDE4;font-family:var(--mono-font);font-size:10px;text-align:center">Charcoal</div>' +
-                '<div style="padding:20px 10px;background:#F2EDE4;color:#100F0D;font-family:var(--mono-font);font-size:10px;text-align:center">Bone</div>' +
-                '<div style="padding:20px 10px;background:#FF5B12;color:#1A0A02;font-family:var(--mono-font);font-size:10px;text-align:center">Signal</div>' +
-                "</div>";
-            }
-          });
+            AKN_MOTION.slidePanel(frame, dir, function () {
+              if (mode === "12") {
+                frame.innerHTML = '<div class="grid-cols-12">' + cells + "</div>";
+              } else if (mode === "personal") {
+                frame.innerHTML =
+                  '<div style="max-width:560px;margin:0 auto;display:grid;grid-template-columns:1.2fr 0.8fr;gap:12px">' +
+                  '<div style="padding:18px;border:1px dashed var(--accent);border-radius:4px;background:var(--accent-soft);font-family:var(--mono-font);font-size:11px;color:var(--accent)">Reading Column (900px max)</div>' +
+                  '<div style="padding:18px;border:1px dashed var(--border-strong);border-radius:4px;background:var(--backing);font-family:var(--mono-font);font-size:11px;color:var(--muted)">Specimen</div>' +
+                  "</div>";
+              } else {
+                frame.innerHTML =
+                  '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-radius:4px;overflow:hidden;border:1px solid var(--border-strong)">' +
+                  '<div style="padding:20px 10px;background:#0A0A09;color:#F2EDE4;font-family:var(--mono-font);font-size:10px;text-align:center">Obsidian</div>' +
+                  '<div style="padding:20px 10px;background:#11100E;color:#F2EDE4;font-family:var(--mono-font);font-size:10px;text-align:center">Charcoal</div>' +
+                  '<div style="padding:20px 10px;background:#F2EDE4;color:#100F0D;font-family:var(--mono-font);font-size:10px;text-align:center">Bone</div>' +
+                  '<div style="padding:20px 10px;background:#FF5B12;color:#1A0A02;font-family:var(--mono-font);font-size:10px;text-align:center">Signal</div>' +
+                  "</div>";
+              }
+            });
+          },
         });
       },
     },
@@ -969,11 +977,11 @@
           "</section>";
 
         var markGrid = ctx.mount.querySelector("#mark-grid");
-        ctx.mount.querySelectorAll("[data-ms]").forEach(function (btn) {
-          btn.addEventListener("click", function () {
+        AKN_MOTION.bindSlidingTabs(ctx.mount.querySelector("#mark-surf-tabs"), {
+          ctx: ctx,
+          onChange: function (btn) {
             markGrid.setAttribute("data-surface", btn.getAttribute("data-ms"));
-            ctx.mount.querySelectorAll("[data-ms]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
-          });
+          },
         });
 
         var wire = ctx.mount.querySelector("#mark-wire-demo");
